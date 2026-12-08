@@ -35,10 +35,10 @@ html, body {
 .font-digital { font-family: 'Orbitron', monospace; }
 .font-impact { font-family: 'Black Ops One', 'M PLUS 1p', sans-serif; }
 
-/* スマホ縦9:16基準・PC中央表示のパチスロ筐体 */
+/* スマホ縦9:16基準・プレイ画面の幅いっぱいに広がるパチスロ筐体 */
 #cabinet {
   width: 100%;
-  max-width: 430px;
+  max-width: none;
   height: 100dvh;
   margin: 0 auto;
   display: flex;
@@ -109,3 +109,19 @@ html, body {
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* 広い画面では固定サイズ部品も比例して大きくする（横幅に合わせる） */
+@media (min-width: 560px) {
+  #cabinet .push-btn { width: 150px; height: 104px; }
+  #cabinet #push-label { font-size: 26px; }
+  #cabinet #push-sub { font-size: 11px; }
+  #cabinet footer > div { width: 104px; }
+  #cabinet footer > div button { font-size: 12px; padding-top: 8px; padding-bottom: 8px; }
+}
+@media (min-width: 820px) {
+  #cabinet .push-btn { width: 184px; height: 126px; }
+  #cabinet #push-label { font-size: 32px; }
+  #cabinet #push-sub { font-size: 13px; }
+  #cabinet footer > div { width: 132px; }
+  #cabinet footer > div button { font-size: 14px; }
+}
