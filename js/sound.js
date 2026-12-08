@@ -3,7 +3,7 @@
 // ＆ Vibration API
 // =========================================================================
 
-import { saveData, runtime } from "./state.js?v=29";
+import { saveData, runtime } from "./state.js?v=30";
 
 const BGM_BASE_GAIN = 0.22;
 const SE_BASE_GAIN = 0.78;
@@ -97,7 +97,7 @@ export class SoundEngine {
     if (this.bgmBuffers[key]) return this.bgmBuffers[key];
     if (!this.ctx) return null;
     try {
-      const res = await fetch(`assets/bgm_${key}.mp3`);
+      const res = await fetch(`assets/bgm_${key}.mp3?v=30`);
       if (!res.ok) return null;
       const buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
       this.bgmBuffers[key] = buf;
@@ -109,6 +109,9 @@ export class SoundEngine {
 
   startBgm(mode) {
     if (this.bgmMode === mode && (this.bgmTimer || this.bgmSource)) return;
+    // 実音源が同じファイル（normal/specialは同一曲）の場合は再生を継続し、頭出しし直さない
+    const key = mode === "super" ? "super" : "normal";
+    if (this.bgmSource && this._bgmKey === key) { this.bgmMode = mode; return; }
     this.stopBgm();
     this.bgmMode = mode;
     this.bgmStep = 0;
@@ -135,6 +138,7 @@ export class SoundEngine {
           src.connect(this.bgmGain);
           src.start();
           this.bgmSource = src;
+          this._bgmKey = key;
           return;
         } catch (e) {}
       }
@@ -198,6 +202,7 @@ export class SoundEngine {
       this.bgmSource = null;
     }
     this.bgmMode = null;
+    this._bgmKey = null;
   }
 
   playAttack(step = 0) {
