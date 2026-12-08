@@ -190,6 +190,13 @@ export const game = {
   lvPopups: [],
   slumpLog: [],
   shake: 0,
+  hitstop: 0,
+  digitFlash: 0,
+  digitText: "",
+  comboHits: 0,
+  comboTimer: 0,
+  _digitBest: 0,
+  _digitAt: -10,
   maouZoom: 0,
   maouSplit: 0,
   galaxyBlast: 0

@@ -3,10 +3,10 @@
 // =========================================================================
 
 import { STATE, MACHINES } from "./config.js?v=8";
-import { game, runtime, initEnemyQueue } from "./state.js?v=25";
+import { game, runtime, initEnemyQueue } from "./state.js?v=26";
 import { sound, vibrate } from "./sound.js?v=9";
 import { preloadAssets } from "./assets.js?v=8";
-import { initRenderer, renderFrame, getCanvasSize, spawnParticles } from "./renderer.js?v=25";
+import { initRenderer, renderFrame, getCanvasSize, spawnParticles } from "./renderer.js?v=26";
 import { initReel, setReelGrid, clearPaylines } from "./reel.js?v=8";
 import {
   dom,
@@ -16,14 +16,14 @@ import {
   updateUnreadDot,
   updateHUD,
   bindModalAndUtilityEvents
-} from "./ui.js?v=25";
+} from "./ui.js?v=26";
 import {
   startNewRun,
   stepIssenRush,
   resolveChoice,
   executeMaouOnePan,
   updateGameTick
-} from "./engine.js?v=25";
+} from "./engine.js?v=26";
 
 // 設計サイズ 430x764 を基準に、画面がそれより大きい端末では筐体ごと等比拡大する。
 // 固定px指定の文字・ボタン・リール図柄まで一括で大きくし、相対的な小ささ（読めなさ）を防ぐ。
@@ -181,7 +181,12 @@ function boot() {
     function mainLoop(now) {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
-      const speedMult = updateGameTick(dt);
+      let effDt = dt;
+      if (game.hitstop > 0) {
+        game.hitstop = Math.max(0, game.hitstop - dt);
+        effDt = dt * 0.06;
+      }
+      const speedMult = updateGameTick(effDt);
       renderFrame(now, dt, speedMult);
       requestAnimationFrame(mainLoop);
     }

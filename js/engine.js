@@ -19,7 +19,7 @@ import {
   powerLog10,
   infinityRankOf,
   formatBeyondInfinity
-} from "./state.js?v=25";
+} from "./state.js?v=26";
 import { sound, vibrate } from "./sound.js?v=9";
 import {
   getCanvasSize,
@@ -29,7 +29,7 @@ import {
   spawnLevelUpPopup,
   spawnDamagePopup,
   spawnParticles
-} from "./renderer.js?v=25";
+} from "./renderer.js?v=26";
 import { setReelGrid, triggerReelReverseSpin } from "./reel.js?v=8";
 import { submitScore } from "./ranking.js?v=8";
 import {
@@ -41,7 +41,7 @@ import {
   flashPushAnomalyLabel,
   unlockAchievement,
   updateHUD,
-  drawSlumpGraph, showSuperIntro } from "./ui.js?v=25";
+  drawSlumpGraph, showSuperIntro } from "./ui.js?v=26";
 
 // 6種の違和感演出（特化・引き戻し濃厚）
 export function triggerAnomaly() {
@@ -67,6 +67,26 @@ export function triggerAnomaly() {
     // 6. PUSHボタン文字が一瞬「GOD / 脳汁」に変化
     flashPushAnomalyLabel();
   }
+}
+
+// 爽快感3点セット用ヘルパー（v26）
+function killHitstop() {
+  const d = Math.floor(powerLog10());
+  const t = Math.min(0.055, 0.024 + Math.max(0, d - 3) * 0.0015);
+  if (t > (game.hitstop || 0)) game.hitstop = t;
+}
+function registerHit() {
+  game.comboHits = (game.comboHits || 0) + 1;
+  game.comboTimer = 1.2;
+  sound.playAttack(game.comboHits);
+}
+function celebrateDigit(d) {
+  if (d < 4) return;
+  if (game.runTime - (game._digitAt || 0) < 0.8) return;
+  game._digitAt = game.runTime;
+  game.digitFlash = 1;
+  game.digitText = `桁UP!! 10^${d} 突破!!`;
+  sound.playDigitUp();
 }
 
 export function startNewRun() {
@@ -102,6 +122,12 @@ export function startNewRun() {
   game.runSeven = 0;
   game.pushTaps = 0;
   game.runTime = 0;
+  game._digitBest = 0;
+  game._digitAt = -10;
+  game.comboHits = 0;
+  game.comboTimer = 0;
+  game.hitstop = 0;
+  game.digitFlash = 0;
   game.choiceTriggered = false;
   game.lastJudge = "GOOD";
   game.finalDamage = 0;
@@ -132,6 +158,7 @@ export function processNormalGame() {
   game.atk += lvGain * 18;
   triggerHeroSwing();
   slashFrontEnemy();
+    killHitstop();
   spawnLevelUpPopup(lvGain);
   if (game.games % 2 === 0) sound.playLevelUp();
 
@@ -217,7 +244,7 @@ export function processNormalGame() {
   }
 
   // 5. 通常攻撃（謎特化当選 0.2%）
-  sound.playAttack();
+  registerHit();
   const nr = Math.random();
   const nRole = nr < 0.34 ? "BL" : nr < 0.64 ? "RP" : "HAZURE";
   setReelGrid(
@@ -277,6 +304,7 @@ export function stepIssenRush() {
   game.shake = 7;
   triggerHeroSwing("#facc15");
   slashFrontEnemy();
+    killHitstop();
   sound.playIssen(game.issenCombo);
   vibrate([35]);
   flashLamps(220);
@@ -301,6 +329,7 @@ export function processST7Game() {
   const expLv = Math.max(0, Math.floor(powerLog10()));
   triggerHeroSwing();
   slashFrontEnemy();
+    killHitstop();
   const hitRate = game.isSuperAT ? (1 / 12) : (1 / 15);
   if (Math.random() < hitRate) {
     game.st7Combo++;
@@ -339,7 +368,7 @@ export function processST7Game() {
     }
     recordSlump("special");
   } else {
-    sound.playAttack();
+    registerHit();
     setReelGrid("HAZURE", game.isSuperAT ? "上位7揃いST消化中 (1/12)..." : "7揃いST消化中 (1/15)...", "text-amber-300");
   }
   updateHUD();
@@ -461,6 +490,9 @@ export function executeMaouOnePan() {
 
   game.finalDamage = game.atk * game.mult * judgeMult;
   game.finalLog10 = powerLog10() + Math.log10(judgeMult);
+  const fd = Math.floor(game.finalLog10);
+  if (fd > (game._digitBest || 0)) { game._digitBest = fd; celebrateDigit(fd); }
+  game.hitstop = judgeMult === 50 ? 0.16 : judgeMult === 5 ? 0.10 : judgeMult === 2 ? 0.07 : 0.045;
   game.state = STATE.MAOU_HITSTOP;
   sound.stopBgm();
   triggerHeroSwing("#ffffff");
@@ -738,6 +770,14 @@ export function updateGameTick(dt) {
 
   if (game.swingProgress > 0) game.swingProgress = Math.max(0, game.swingProgress - dt * 6.5);
   if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 32);
+
+  if (game.comboTimer > 0) {
+    game.comboTimer -= dt;
+    if (game.comboTimer <= 0) game.comboHits = 0;
+  }
+  if (game.digitFlash > 0) game.digitFlash = Math.max(0, game.digitFlash - dt * 1.1);
+  const dNow = Math.floor(Math.max(powerLog10(), multLog10()));
+  if (dNow > (game._digitBest || 0)) { game._digitBest = dNow; celebrateDigit(dNow); }
 
   return speedMult;
 }

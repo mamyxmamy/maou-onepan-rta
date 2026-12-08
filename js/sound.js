@@ -3,7 +3,7 @@
 // ＆ Vibration API
 // =========================================================================
 
-import { saveData, runtime } from "./state.js?v=25";
+import { saveData, runtime } from "./state.js?v=26";
 
 const BGM_BASE_GAIN = 0.22;
 const SE_BASE_GAIN = 0.78;
@@ -187,20 +187,49 @@ export class SoundEngine {
     this.bgmMode = null;
   }
 
-  playAttack() {
+  playAttack(step = 0) {
     try {
       if (!this.ctx || this.muted) return;
       const now = this.ctx.currentTime;
+      const m = Math.pow(2, Math.min(step || 0, 16) / 12);
       const osc = this.ctx.createOscillator();
       const g = this.ctx.createGain();
       osc.type = "triangle";
-      osc.frequency.setValueAtTime(340, now);
-      osc.frequency.exponentialRampToValueAtTime(105, now + 0.032);
+      osc.frequency.setValueAtTime(340 * m, now);
+      osc.frequency.exponentialRampToValueAtTime(105 * m, now + 0.032);
       g.gain.setValueAtTime(0.22, now);
       g.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
       osc.connect(g).connect(this.seGain);
       osc.start(now);
       osc.stop(now + 0.042);
+    } catch (e) {}
+  }
+
+  playDigitUp() {
+    try {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(660, now);
+      osc.frequency.exponentialRampToValueAtTime(1980, now + 0.14);
+      g.gain.setValueAtTime(0.10, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.connect(g).connect(this.seGain);
+      osc.start(now);
+      osc.stop(now + 0.2);
+      [1318.5, 1760, 2349.3].forEach((f, i) => {
+        const o = this.ctx.createOscillator();
+        const gg = this.ctx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(f, now + 0.05 + i * 0.045);
+        gg.gain.setValueAtTime(0.14, now + 0.05 + i * 0.045);
+        gg.gain.exponentialRampToValueAtTime(0.001, now + 0.3 + i * 0.045);
+        o.connect(gg).connect(this.seGain);
+        o.start(now + 0.05 + i * 0.045);
+        o.stop(now + 0.36 + i * 0.045);
+      });
     } catch (e) {}
   }
 

@@ -4,7 +4,7 @@
 // =========================================================================
 
 import { STATE, ENEMY_KEYS } from "./config.js?v=8";
-import { game, initEnemyQueue, formatJPNumber } from "./state.js?v=25";
+import { game, initEnemyQueue, formatJPNumber } from "./state.js?v=26";
 import { HERO_SPRITES, ENEMY_SPRITES, SPRITE_MAOU } from "./sprites.js?v=8";
 import { getAssetImage } from "./assets.js?v=8";
 
@@ -831,6 +831,30 @@ export function renderFrame(now, dt, speedMult) {
       dp.tier === "red" ? "#fb7185" :
       dp.tier === "yellow" ? "#fef08a" : "#ffffff";
     ctx2d.fillText(dp.text, dp.x, dp.y);
+    ctx2d.restore();
+  }
+
+  // 13. 桁ブレイク演出（画面端フラッシュ＋バナー）
+  if (game.digitFlash > 0) {
+    const a = game.digitFlash;
+    ctx2d.save();
+    ctx2d.globalAlpha = Math.min(1, a * 1.7);
+    ctx2d.lineWidth = 10;
+    ctx2d.strokeStyle = "#facc15";
+    ctx2d.shadowColor = "#f59e0b";
+    ctx2d.shadowBlur = 24;
+    ctx2d.strokeRect(5, 5, cw - 10, ch - 10);
+    ctx2d.translate(cw * 0.5, ch * 0.3);
+    const sc = 1.25 - a * 0.45;
+    ctx2d.scale(sc, sc);
+    ctx2d.font = "900 32px 'M PLUS 1p', sans-serif";
+    ctx2d.textAlign = "center";
+    ctx2d.lineWidth = 7;
+    ctx2d.strokeStyle = "#000000";
+    ctx2d.shadowBlur = 0;
+    ctx2d.strokeText(game.digitText, 0, 0);
+    ctx2d.fillStyle = "#fde047";
+    ctx2d.fillText(game.digitText, 0, 0);
     ctx2d.restore();
   }
 
