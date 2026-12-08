@@ -4,7 +4,7 @@
 // =========================================================================
 
 import { STATE, ENEMY_KEYS } from "./config.js?v=8";
-import { game, initEnemyQueue, formatJPNumber } from "./state.js?v=20";
+import { game, initEnemyQueue, formatJPNumber } from "./state.js?v=21";
 import { HERO_SPRITES, ENEMY_SPRITES, SPRITE_MAOU } from "./sprites.js?v=8";
 import { getAssetImage } from "./assets.js?v=8";
 
@@ -484,6 +484,18 @@ export function renderFrame(now, dt, speedMult) {
       ctx2d.lineTo(t1.x, t1.y);
       ctx2d.stroke();
     });
+    // 荒野の地肌ムラ（両脇に薄く帯ごとの濃淡）
+    ctx2d.fillStyle = k % 2 === 0 ? "rgba(139, 110, 190, 0.055)" : "rgba(0, 0, 0, 0.10)";
+    [[-3.4, -1.24], [1.24, 3.4]].forEach(([l1, l2]) => {
+      const q1 = project3D(l1, zA), q2 = project3D(l2, zA), q3 = project3D(l2, zB), q4 = project3D(l1, zB);
+      ctx2d.beginPath();
+      ctx2d.moveTo(q4.x, q4.y);
+      ctx2d.lineTo(q3.x, q3.y);
+      ctx2d.lineTo(q2.x, q2.y);
+      ctx2d.lineTo(q1.x, q1.y);
+      ctx2d.closePath();
+      ctx2d.fill();
+    });
     // 荒野の岩・枯れ草（帯ごとの疑似乱数で配置）
     const h1 = Math.abs(Math.sin(k * 12.9898) * 43758.5453) % 1;
     const h2 = Math.abs(Math.sin(k * 78.233) * 12543.21) % 1;
@@ -492,7 +504,7 @@ export function renderFrame(now, dt, speedMult) {
     if (h1 < 0.56) {
       const rp = project3D(sideSign * (1.62 + h2 * 1.05), zM);
       const rs = 9 * rp.scale * (0.7 + h2 * 0.6);
-      ctx2d.fillStyle = game.isSuperAT ? "#2c2137" : "#241d2e";
+      ctx2d.fillStyle = game.isSuperAT ? "#453257" : "#3d3350";
       ctx2d.beginPath();
       ctx2d.moveTo(rp.x - rs, rp.y);
       ctx2d.lineTo(rp.x - rs * 0.35, rp.y - rs * 0.75);
@@ -501,10 +513,17 @@ export function renderFrame(now, dt, speedMult) {
       ctx2d.lineTo(rp.x + rs * 0.8, rp.y);
       ctx2d.closePath();
       ctx2d.fill();
+      ctx2d.strokeStyle = "rgba(196, 172, 235, 0.4)";
+      ctx2d.lineWidth = Math.max(0.7, 1.0 * rp.scale);
+      ctx2d.beginPath();
+      ctx2d.moveTo(rp.x - rs * 0.35, rp.y - rs * 0.75);
+      ctx2d.lineTo(rp.x + rs * 0.25, rp.y - rs * 0.95);
+      ctx2d.lineTo(rp.x + rs, rp.y - rs * 0.3);
+      ctx2d.stroke();
     } else if (h1 < 0.82) {
       const gp = project3D(sideSign * (1.55 + h2 * 1.2), zM);
-      const gs = 8 * gp.scale;
-      ctx2d.strokeStyle = "#57482a";
+      const gs = 10.5 * gp.scale;
+      ctx2d.strokeStyle = "#96793c";
       ctx2d.lineWidth = Math.max(0.7, 1.1 * gp.scale);
       [-0.5, 0, 0.5].forEach(fan => {
         ctx2d.beginPath();
