@@ -28,8 +28,10 @@ export function resizeCanvas() {
   if (!lcdContainer || !canvas) return;
   const rect = lcdContainer.getBoundingClientRect();
   if (rect.width > 0 && rect.height > 0) {
-    cw = Math.floor(rect.width);
-    ch = Math.floor(rect.height);
+    // 描画は設計幅390px基準に正規化し、CSSで実サイズへ拡大する。
+    // 実ピクセル基準だと広い／縦長い画面でキャラや数字が相対的に小さくなり爽快感が落ちるため。
+    cw = 390;
+    ch = Math.max(200, Math.round(cw * rect.height / rect.width));
     canvas.width = cw;
     canvas.height = ch;
   }
@@ -190,7 +192,7 @@ function drawBackHeroAndWeapon(now, speedMult) {
   const tier = game.level >= 1000000 ? 3 : game.level >= 1000 ? 2 : 1;
   const frameInterval = Math.max(45, 110 / Math.max(1, speedMult * 0.85));
   const dashFrame = Math.floor(now / frameInterval) % 2;
-  const scale = game.anomalyHeroGiant ? 1.85 : 1.05;
+  const scale = game.anomalyHeroGiant ? 2.1 : 1.28;
 
   if (tier >= 2) {
     ctx2d.save();
@@ -513,7 +515,7 @@ export function renderFrame(now, dt, speedMult) {
     const maouSrc = maouPng || SPRITE_MAOU;
     const srcW = maouPng ? maouPng.naturalWidth : SPRITE_MAOU.width;
     const srcH = maouPng ? maouPng.naturalHeight : SPRITE_MAOU.height;
-    const drawBase = maouPng ? 132 : SPRITE_MAOU.width;
+    const drawBase = maouPng ? 158 : SPRITE_MAOU.width;
     const mw = drawBase * zScale;
     const mh = drawBase * zScale;
     ctx2d.imageSmoothingEnabled = Boolean(maouPng);
@@ -561,7 +563,7 @@ export function renderFrame(now, dt, speedMult) {
       const isPng = Boolean(sp.naturalWidth);
       const baseW = isPng ? sp.naturalWidth : sp.width;
       const baseH = isPng ? sp.naturalHeight : sp.height;
-      const norm = isPng ? 0.54 : 1.0;
+      const norm = isPng ? 0.64 : 1.0;
       const w = baseW * norm * p.scale;
       const h = baseH * norm * p.scale;
       ctx2d.fillStyle = "rgba(0,0,0,0.45)";
@@ -638,7 +640,7 @@ export function renderFrame(now, dt, speedMult) {
     if (lp.life <= 0) { game.lvPopups.splice(i, 1); continue; }
     ctx2d.save();
     ctx2d.globalAlpha = lp.life;
-    ctx2d.font = "900 13px 'M PLUS 1p', sans-serif";
+    ctx2d.font = "900 16px 'M PLUS 1p', sans-serif";
     ctx2d.textAlign = "center";
     ctx2d.lineWidth = 3.5;
     ctx2d.strokeStyle = "#000000";
@@ -656,7 +658,7 @@ export function renderFrame(now, dt, speedMult) {
     if (dp.life <= 0) { game.dmgPopups.splice(i, 1); continue; }
     ctx2d.save();
     ctx2d.globalAlpha = dp.life;
-    const sz = dp.tier === "rainbow" ? 23 : dp.tier === "gold" ? 20 : dp.tier === "red" ? 17 : dp.tier === "yellow" ? 15 : 13;
+    const sz = dp.tier === "rainbow" ? 30 : dp.tier === "gold" ? 26 : dp.tier === "red" ? 22 : dp.tier === "yellow" ? 19 : 16;
     ctx2d.font = `900 ${sz}px 'M PLUS 1p', sans-serif`;
     ctx2d.textAlign = "center";
     ctx2d.lineWidth = 4;

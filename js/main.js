@@ -6,7 +6,7 @@ import { STATE, MACHINES } from "./config.js";
 import { game, runtime, initEnemyQueue } from "./state.js";
 import { sound, vibrate } from "./sound.js";
 import { preloadAssets } from "./assets.js";
-import { initRenderer, renderFrame, getCanvasSize, spawnParticles } from "./renderer.js";
+import { initRenderer, renderFrame, getCanvasSize, spawnParticles } from "./renderer.js?v=4";
 import { initReel, setReelGrid, clearPaylines } from "./reel.js";
 import {
   dom,
