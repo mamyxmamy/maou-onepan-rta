@@ -25,6 +25,8 @@ export class SoundEngine {
     this.bgmTimer = null;
     this.bgmMode = null;
     this.bgmStep = 0;
+    this.bgmBuffers = {};
+    this.bgmSource = null;
   }
 
   init() {
@@ -89,11 +91,46 @@ export class SoundEngine {
     } catch (e) {}
   }
 
+  // 実音源BGM（assets/bgm_*.mp3）を優先し、読み込めない場合は合成BGMへフォールバック
+  async loadBgmBuffer(mode) {
+    const key = mode === "super" ? "super" : "normal";
+    if (this.bgmBuffers[key]) return this.bgmBuffers[key];
+    if (!this.ctx) return null;
+    try {
+      const res = await fetch(`assets/bgm_${key}.mp3`);
+      if (!res.ok) return null;
+      const buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
+      this.bgmBuffers[key] = buf;
+      return buf;
+    } catch (e) {
+      return null;
+    }
+  }
+
   startBgm(mode) {
-    if (this.bgmMode === mode && this.bgmTimer) return;
+    if (this.bgmMode === mode && (this.bgmTimer || this.bgmSource)) return;
     this.stopBgm();
     this.bgmMode = mode;
     this.bgmStep = 0;
+    this.loadBgmBuffer(mode).then((buf) => {
+      if (this.bgmMode !== mode) return; // 読み込み中にモードが変わっていたら破棄
+      if (buf && this.ctx) {
+        try {
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          src.loop = true;
+          src.connect(this.bgmGain);
+          src.start();
+          this.bgmSource = src;
+          return;
+        } catch (e) {}
+      }
+      this.startSynthBgm(mode);
+    });
+  }
+
+  startSynthBgm(mode) {
+    if (this.bgmMode !== mode) return;
     const bpm = mode === "super" ? 182 : mode === "special" ? 166 : 150;
     const stepMs = (60 / bpm / 2) * 1000;
     const patterns = {
@@ -141,6 +178,11 @@ export class SoundEngine {
     if (this.bgmTimer) {
       clearInterval(this.bgmTimer);
       this.bgmTimer = null;
+    }
+    if (this.bgmSource) {
+      try { this.bgmSource.stop(); } catch (e) {}
+      try { this.bgmSource.disconnect(); } catch (e) {}
+      this.bgmSource = null;
     }
     this.bgmMode = null;
   }

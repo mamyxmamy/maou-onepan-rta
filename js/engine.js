@@ -19,7 +19,7 @@ import {
   infinityRankOf,
   formatBeyondInfinity
 } from "./state.js?v=8";
-import { sound, vibrate } from "./sound.js?v=8";
+import { sound, vibrate } from "./sound.js?v=9";
 import {
   getCanvasSize,
   setCanvasJustInvert,
