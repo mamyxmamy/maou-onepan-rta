@@ -11,8 +11,9 @@
 
 .reel-col {
   display: grid;
-  grid-template-rows: repeat(3, 1fr);
+  grid-template-rows: repeat(3, minmax(0, 1fr));
   height: 100%;
+  min-height: 0;
   position: relative;
 }
 
@@ -21,15 +22,17 @@
   align-items: center;
   justify-content: center;
   height: 100%;
+  min-height: 0;
+  overflow: hidden;
   padding: 1px 4px;
   transition: transform 0.06s ease-out, filter 0.08s ease-out;
 }
 
 .reel-cell img {
+  height: 92%;
   max-height: 92%;
   max-width: 92%;
   width: auto;
-  height: auto;
   object-fit: contain;
   pointer-events: none;
 }
