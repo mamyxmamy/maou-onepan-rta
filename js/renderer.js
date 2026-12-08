@@ -4,7 +4,7 @@
 // =========================================================================
 
 import { STATE, ENEMY_KEYS } from "./config.js?v=8";
-import { game, initEnemyQueue, formatJPNumber } from "./state.js?v=18";
+import { game, initEnemyQueue, formatJPNumber } from "./state.js?v=19";
 import { HERO_SPRITES, ENEMY_SPRITES, SPRITE_MAOU } from "./sprites.js?v=8";
 import { getAssetImage } from "./assets.js?v=8";
 
@@ -469,22 +469,73 @@ export function renderFrame(now, dt, speedMult) {
   }
   ctx2d.globalAlpha = 1;
 
-  // 4. 両脇のサイバー柱＆ネオン松明
+  // 4. 両脇の石灯篭（火袋が明滅する本格仕様）
   for (let i = 0; i < 6; i++) {
     const z = (i / 6 + (1 - game.roadOffset) / 6) % 1;
     [-1.24, 1.24].forEach(side => {
       const p = project3D(side, z);
-      const h = 48 * p.scale;
-      const w = 8 * p.scale;
-      ctx2d.fillStyle = "rgba(15, 23, 42, 0.92)";
-      ctx2d.strokeStyle = gridColor;
-      ctx2d.lineWidth = 1.5;
-      ctx2d.fillRect(p.x - w / 2, p.y - h, w, h);
-      ctx2d.strokeRect(p.x - w / 2, p.y - h, w, h);
-      ctx2d.fillStyle = game.isSuperAT ? gridColor : "#facc15";
+      const u = p.scale;
+      const x = p.x;
+      const gy = p.y;
+      const flick = 0.82 + 0.18 * Math.sin(now * 0.021 + i * 1.7 + (side > 0 ? 2.3 : 0));
+      const flameCore = game.isSuperAT ? `hsl(${(now * 0.35 + i * 40) % 360}, 95%, 72%)` : "#fff3c4";
+      const flameMid = game.isSuperAT ? `hsl(${(now * 0.35 + i * 40) % 360}, 95%, 58%)` : "#ffb347";
+
+      // 炎のハロー（加算気味に大きく淡く）
+      ctx2d.save();
+      ctx2d.globalCompositeOperation = "screen";
+      const halo = ctx2d.createRadialGradient(x, gy - 37 * u, 1, x, gy - 37 * u, 30 * u);
+      halo.addColorStop(0, flameMid);
+      halo.addColorStop(1, "rgba(0,0,0,0)");
+      ctx2d.globalAlpha = 0.38 * flick;
+      ctx2d.fillStyle = halo;
+      ctx2d.fillRect(x - 30 * u, gy - 67 * u, 60 * u, 60 * u);
+      ctx2d.restore();
+
+      const stone = "#3d4454";
+      const stoneDark = "#272c38";
+      ctx2d.fillStyle = stone;
+      ctx2d.strokeStyle = "rgba(148, 163, 184, 0.55)";
+      ctx2d.lineWidth = Math.max(0.8, 1.1 * u);
+      const part = (cx, top, wTop, wBot, hgt, fill) => {
+        ctx2d.beginPath();
+        ctx2d.moveTo(cx - wTop / 2, top);
+        ctx2d.lineTo(cx + wTop / 2, top);
+        ctx2d.lineTo(cx + wBot / 2, top + hgt);
+        ctx2d.lineTo(cx - wBot / 2, top + hgt);
+        ctx2d.closePath();
+        ctx2d.fillStyle = fill;
+        ctx2d.fill();
+        ctx2d.stroke();
+      };
+      // 宝珠
       ctx2d.beginPath();
-      ctx2d.arc(p.x, p.y - h, 3.6 * p.scale, 0, Math.PI * 2);
+      ctx2d.arc(x, gy - 55 * u, 2.6 * u, 0, Math.PI * 2);
+      ctx2d.fillStyle = stone;
       ctx2d.fill();
+      ctx2d.stroke();
+      // 笠（屋根）
+      part(x, gy - 52 * u, 7 * u, 18 * u, 8 * u, stone);
+      // 火袋（窓が明滅）
+      ctx2d.fillStyle = stoneDark;
+      ctx2d.fillRect(x - 5.5 * u, gy - 44 * u, 11 * u, 14 * u);
+      ctx2d.strokeRect(x - 5.5 * u, gy - 44 * u, 11 * u, 14 * u);
+      ctx2d.save();
+      ctx2d.globalAlpha = 0.75 + 0.25 * flick;
+      const win = ctx2d.createRadialGradient(x, gy - 37 * u, 0.5, x, gy - 37 * u, 5.4 * u);
+      win.addColorStop(0, flameCore);
+      win.addColorStop(1, flameMid);
+      ctx2d.fillStyle = win;
+      ctx2d.fillRect(x - 3.4 * u, gy - 41.5 * u, 6.8 * u, 9 * u);
+      ctx2d.restore();
+      // 中台
+      part(x, gy - 30 * u, 15 * u, 13 * u, 4 * u, stone);
+      // 竿（柱）
+      ctx2d.fillStyle = stone;
+      ctx2d.fillRect(x - 3.4 * u, gy - 26 * u, 6.8 * u, 18 * u);
+      ctx2d.strokeRect(x - 3.4 * u, gy - 26 * u, 6.8 * u, 18 * u);
+      // 基礎（台形の台石）
+      part(x, gy - 8 * u, 13 * u, 17 * u, 8 * u, stoneDark);
     });
   }
 
