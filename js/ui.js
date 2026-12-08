@@ -21,7 +21,7 @@ import {
   multLog10,
   infinityRankOf,
   formatBeyondInfinity, beyondInfinityParts
-} from "./state.js?v=27";
+} from "./state.js?v=28";
 import { sound } from "./sound.js?v=9";
 import { getAssetImage } from "./assets.js?v=8";
 import {
@@ -538,41 +538,69 @@ export function drawSlumpGraph() {
   const g = dom.slumpCanvas.getContext("2d");
   g.clearRect(0, 0, w, h);
 
-  g.strokeStyle = "rgba(63,63,70,0.45)";
-  g.lineWidth = 1;
-  g.beginPath();
-  g.moveTo(0, h * 0.5);
-  g.lineTo(w, h * 0.5);
-  g.stroke();
-
   const pts = game.slumpLog;
+  const padL = 36, padR = 6, padT = 8, padB = 15;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+  const maxG = Math.max(1, pts.length ? pts[pts.length - 1].g : 1);
+  const minV = pts.length ? pts[0].val : 0;
+  const maxV = pts.length ? Math.max(minV + 1, ...pts.map(p => Number.isFinite(p.val) ? p.val : 308)) : minV + 1;
+  const fmtY = (v) => (v >= 7 ? `10^${Math.floor(v)}` : `${Math.round(Math.pow(10, v))}`);
+
+  // 横グリッド＋縦軸（火力）の値
+  g.font = "8px sans-serif";
+  for (let i = 0; i <= 2; i++) {
+    const fr = i / 2;
+    const y = padT + plotH * (1 - fr);
+    g.strokeStyle = "rgba(63,63,70,0.45)";
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(padL, y);
+    g.lineTo(w - padR, y);
+    g.stroke();
+    g.fillStyle = "#a1a1aa";
+    g.textAlign = "right";
+    g.fillText(fmtY(minV + (maxV - minV) * fr), padL - 3, y + 3);
+  }
+  // 横軸（ゲーム数）の値
+  g.fillStyle = "#a1a1aa";
+  g.textAlign = "left";
+  g.fillText("0", padL, h - 4);
+  g.textAlign = "center";
+  g.fillText(`${Math.floor(maxG / 2)}`, padL + plotW / 2, h - 4);
+  g.textAlign = "right";
+  g.fillText(`${maxG}`, w - padR, h - 4);
+  // 軸名
+  g.fillStyle = "#71717a";
+  g.textAlign = "left";
+  g.fillText("火力", 2, 8);
+  g.textAlign = "right";
+  g.fillText("ゲーム数", w - padR, 8);
+
   if (pts.length < 2) return;
-  const maxG = Math.max(1, pts[pts.length - 1].g);
-  const minV = pts[0].val;
-  const maxV = Math.max(minV + 1, ...pts.map(p => Number.isFinite(p.val) ? p.val : 308));
+
+  const X = (p) => padL + ((p.g / maxG) * plotW);
+  const Y = (p) => {
+    const v = Number.isFinite(p.val) ? p.val : maxV;
+    return padT + plotH * (1 - ((v - minV) / (maxV - minV)));
+  };
 
   g.strokeStyle = "#38bdf8";
   g.lineWidth = 2;
   g.beginPath();
   pts.forEach((p, idx) => {
-    const x = 6 + ((p.g / maxG) * (w - 12));
-    const v = Number.isFinite(p.val) ? p.val : maxV;
-    const y = h - 8 - (((v - minV) / (maxV - minV)) * (h - 16));
-    if (idx === 0) g.moveTo(x, y);
-    else g.lineTo(x, y);
+    if (idx === 0) g.moveTo(X(p), Y(p));
+    else g.lineTo(X(p), Y(p));
   });
   g.stroke();
 
   pts.forEach(p => {
     if (!p.marker) return;
-    const x = 6 + ((p.g / maxG) * (w - 12));
-    const v = Number.isFinite(p.val) ? p.val : maxV;
-    const y = h - 8 - (((v - minV) / (maxV - minV)) * (h - 16));
     g.font = "bold 9px sans-serif";
     g.textAlign = "center";
-    if (p.marker === "god") { g.fillStyle = "#e879f9"; g.fillText("★", x, y); }
-    else if (p.marker === "special") { g.fillStyle = "#fb7185"; g.fillText("★", x, y); }
-    else if (p.marker === "super") { g.fillStyle = "#facc15"; g.fillText("▲", x, y); }
+    if (p.marker === "god") { g.fillStyle = "#e879f9"; g.fillText("★", X(p), Y(p)); }
+    else if (p.marker === "special") { g.fillStyle = "#fb7185"; g.fillText("★", X(p), Y(p)); }
+    else if (p.marker === "super") { g.fillStyle = "#facc15"; g.fillText("▲", X(p), Y(p)); }
   });
 }
 

@@ -91,23 +91,23 @@
 
       <!-- 突発3択チャレンジ オーバーレイ -->
       <div id="choice-overlay" class="hidden absolute inset-0 bg-black/82 z-30 flex flex-col items-center justify-center p-3 text-center backdrop-blur-[2px]">
-        <div class="text-xs font-black text-amber-300 tracking-widest mb-1">突発3択チャレンジ!!</div>
-        <div class="text-base font-black text-white mb-4">魂の3択を射抜け!!</div>
+        <div class="text-xs font-black text-amber-300 tracking-widest mb-1">脳汁3択チャレンジ!!</div>
+        <div class="text-base font-black text-white mb-4">直感でブッ放せ!! 選ぶのは1つ!!</div>
         <div class="grid grid-cols-3 gap-2.5 w-full max-w-[300px]">
-          <button data-pick="0" class="choice-btn relative py-3 rounded-xl bg-gradient-to-b from-cyan-600 to-cyan-900 border-2 border-cyan-300 text-white font-black text-sm shadow-lg active:scale-95">
-            <span class="choice-nav hidden absolute -top-5 left-1/2 -translate-x-1/2 text-[10px] font-black text-rainbow whitespace-nowrap">▼ ココを押せ!!</span>
-            左
+          <button data-pick="0" class="choice-btn relative block w-full aspect-[2/1] overflow-hidden rounded-xl shadow-lg active:scale-95">
+            <span class="choice-nav hidden absolute top-1 left-1/2 -translate-x-1/2 text-[10px] font-black text-rainbow whitespace-nowrap z-10">▼ ココを押せ!!</span>
+            <img src="assets/btn_choice_left.png" alt="左" class="w-full h-full object-cover pointer-events-none block" />
           </button>
-          <button data-pick="1" class="choice-btn relative py-3 rounded-xl bg-gradient-to-b from-amber-500 to-amber-800 border-2 border-amber-200 text-white font-black text-sm shadow-lg active:scale-95">
-            <span class="choice-nav hidden absolute -top-5 left-1/2 -translate-x-1/2 text-[10px] font-black text-rainbow whitespace-nowrap">▼ ココを押せ!!</span>
-            中
+          <button data-pick="1" class="choice-btn relative block w-full aspect-[2/1] overflow-hidden rounded-xl shadow-lg active:scale-95">
+            <span class="choice-nav hidden absolute top-1 left-1/2 -translate-x-1/2 text-[10px] font-black text-rainbow whitespace-nowrap z-10">▼ ココを押せ!!</span>
+            <img src="assets/btn_choice_center.png" alt="中" class="w-full h-full object-cover pointer-events-none block" />
           </button>
-          <button data-pick="2" class="choice-btn relative py-3 rounded-xl bg-gradient-to-b from-rose-600 to-rose-900 border-2 border-rose-300 text-white font-black text-sm shadow-lg active:scale-95">
-            <span class="choice-nav hidden absolute -top-5 left-1/2 -translate-x-1/2 text-[10px] font-black text-rainbow whitespace-nowrap">▼ ココを押せ!!</span>
-            右
+          <button data-pick="2" class="choice-btn relative block w-full aspect-[2/1] overflow-hidden rounded-xl shadow-lg active:scale-95">
+            <span class="choice-nav hidden absolute top-1 left-1/2 -translate-x-1/2 text-[10px] font-black text-rainbow whitespace-nowrap z-10">▼ ココを押せ!!</span>
+            <img src="assets/btn_choice_right.png" alt="右" class="w-full h-full object-cover pointer-events-none block" />
           </button>
         </div>
-        <div class="text-[11px] text-zinc-300 mt-3 font-bold">正解で <span class="text-amber-300">×100倍!!</span>（不正解でも×2倍）</div>
+        <div class="text-[11px] text-zinc-300 mt-3 font-bold">当たれば <span class="text-amber-300">×100倍!!</span> 外しても×2倍</div>
       </div>
 
       <!-- 魔王戦プロンプト -->
@@ -356,6 +356,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/main.js?v=27"></script>
+  <script type="module" src="./js/main.js?v=28"></script>
 </body>
 </html>
