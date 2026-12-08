@@ -21,7 +21,7 @@ import {
   multLog10,
   infinityRankOf,
   formatBeyondInfinity
-} from "./state.js?v=14";
+} from "./state.js?v=15";
 import { sound } from "./sound.js?v=9";
 import { getAssetImage } from "./assets.js?v=8";
 import {
@@ -563,11 +563,112 @@ export function drawSlumpGraph() {
   });
 }
 
-export function openXShare() {
+function loadLogoImage() {
+  return new Promise((resolve) => {
+    const img = new Image();
+    const timer = setTimeout(() => resolve(null), 1500);
+    img.onload = () => { clearTimeout(timer); resolve(img); };
+    img.onerror = () => { clearTimeout(timer); resolve(null); };
+    img.src = "assets/logo_title.png";
+  });
+}
+
+async function buildResultCardBlob(dmgText, t, m) {
+  const W = 1200, H = 630;
+  const cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const g = cv.getContext("2d");
+  const bg = g.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, "#0a0a14");
+  bg.addColorStop(0.55, "#170b2e");
+  bg.addColorStop(1, "#05050a");
+  g.fillStyle = bg;
+  g.fillRect(0, 0, W, H);
+  const glow = g.createRadialGradient(W / 2, 250, 40, W / 2, 250, 520);
+  glow.addColorStop(0, "rgba(232,121,249,0.20)");
+  glow.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = glow;
+  g.fillRect(0, 0, W, H);
+  const borderGrad = g.createLinearGradient(0, 0, W, 0);
+  borderGrad.addColorStop(0, "#38bdf8");
+  borderGrad.addColorStop(0.5, "#e879f9");
+  borderGrad.addColorStop(1, "#facc15");
+  g.strokeStyle = borderGrad;
+  g.lineWidth = 6;
+  g.strokeRect(8, 8, W - 16, H - 16);
+
+  g.textAlign = "center";
+  const logo = await loadLogoImage();
+  if (logo) {
+    g.drawImage(logo, (W - 500) / 2, 26, 500, 167);
+  } else {
+    const tg = g.createLinearGradient(300, 0, 900, 0);
+    tg.addColorStop(0, "#38bdf8"); tg.addColorStop(0.5, "#e879f9"); tg.addColorStop(1, "#facc15");
+    g.fillStyle = tg;
+    g.font = "900 72px sans-serif";
+    g.fillText("爆速レベリングRTA", W / 2, 140);
+  }
+
+  g.fillStyle = "#a1a1aa";
+  g.font = "900 26px sans-serif";
+  g.fillText("F I N A L   O N E - P A N   D A M A G E", W / 2, 238);
+
+  const dg = g.createLinearGradient(200, 0, 1000, 0);
+  dg.addColorStop(0, "#facc15"); dg.addColorStop(0.35, "#fb7185"); dg.addColorStop(0.65, "#e879f9"); dg.addColorStop(1, "#38bdf8");
+  g.fillStyle = dg;
+  const dLen = dmgText.length;
+  g.font = `900 ${dLen <= 12 ? 96 : dLen <= 20 ? 74 : dLen <= 30 ? 58 : 44}px sans-serif`;
+  g.fillText(dmgText, W / 2, 338);
+
+  g.fillStyle = "#fcd34d";
+  g.font = "900 40px sans-serif";
+  g.fillText(`『${t.title}』`, W / 2, 402);
+
+  g.fillStyle = "#ffffff";
+  g.font = "700 31px sans-serif";
+  g.fillText(`機種：${m.name}　総消化：${game.games}G　最大一閃：${game.maxIssenThisRun}連　上位：${game.superLoops}ループ　判定：${game.lastJudge}`, W / 2, 462);
+
+  const G = Math.max(1, game.games);
+  const rt = (n) => n > 0 ? `1/${(G / n).toFixed(1)}` : "―";
+  const rareTotal = game.runWeak + game.runStrong + game.runKakutei + game.godCount;
+  g.fillStyle = "#d4d4d8";
+  g.font = "700 28px sans-serif";
+  g.fillText(`実績確率　レア役合算 ${rt(rareTotal)}（${rareTotal}回）　7揃いST ${rt(game.runSeven)}　GOD ${rt(game.godCount)}`, W / 2, 516);
+
+  g.fillStyle = "#67e8f9";
+  g.font = "700 25px sans-serif";
+  g.fillText("爆速レベリングRTA　https://mamyxmamy.github.io/maou-onepan-rta/", W / 2, 578);
+
+  return new Promise((resolve) => cv.toBlob(resolve, "image/png"));
+}
+
+export async function openXShare() {
   const m = MACHINES[runtime.selectedMachineIdx];
-  const t = getDamageTitle(game.finalDamage);
-  const text = `【爆速レベリングRTA】\n機種：${m.name}\n最終ダメージ：${formatJPNumber(game.finalDamage)}\n称号：『${t.title}』\n戦績：${game.games}G / 最大一閃${game.maxIssenThisRun}連 / 上位${game.superLoops}ループ\n#爆速レベリングRTA`;
-  window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+  const t = getDamageTitle(game.finalDamage, game.finalLog10);
+  const dmgText = infinityRankOf(game.finalLog10) > 0 ? formatBeyondInfinity(game.finalLog10) : formatJPNumber(game.finalDamage);
+  const text = `【爆速レベリングRTA】\n機種：${m.name}\n最終ダメージ：${dmgText}\n称号：『${t.title}』\n戦績：${game.games}G / 最大一閃${game.maxIssenThisRun}連 / 上位${game.superLoops}ループ\n#爆速レベリングRTA`;
+  const openIntent = () => window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+  try {
+    const blob = await buildResultCardBlob(dmgText, t, m);
+    if (blob) {
+      const file = new File([blob], "bakusoku-leveling-rta-result.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], text });
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bakusoku-leveling-rta-result.png";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+  }
+  openIntent();
 }
 
 export function bindModalAndUtilityEvents() {
