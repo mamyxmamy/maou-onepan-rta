@@ -2,7 +2,7 @@
 // ゲーム状態管理・命数法フォーマット・称号判定・localStorage永続化
 // =========================================================================
 
-import { STORAGE_KEY, STATE, JP_UNITS, ENEMY_KEYS } from "./config.js";
+import { STORAGE_KEY, STATE, JP_UNITS, ENEMY_KEYS } from "./config.js?v=8";
 
 export function formatJPNumber(num) {
   if (!Number.isFinite(num)) return "Infinity!!";
@@ -23,8 +23,47 @@ export function formatJPNumber(num) {
   return `${main.toLocaleString("ja-JP")}${JP_UNITS[unitIdx]}`;
 }
 
-export function getDamageTitle(dmg) {
-  if (!Number.isFinite(dmg)) return { title: "開発者の想定をワンパンした", quote: "「Infinity!! 宇宙のメモリが足りない!!」", cls: "text-rainbow" };
+
+// ===== Infinityの上（超越段階） =====
+// 倍率は float 上限（約1.8e308）に当たると Infinity になるため、
+// 1e300 ごとに段階（multTier）を上げて数え直し、実効値を log10 で保持する。
+const MULT_TIER_EXP = 300;
+const FLOAT_LOG10_MAX = 308.57;
+
+export function multLog10() {
+  return game.multTier * MULT_TIER_EXP + Math.log10(Math.max(1, game.mult));
+}
+
+export function powerLog10() {
+  return Math.log10(Math.max(1, game.atk)) + multLog10();
+}
+
+export function applyMultGain(gain) {
+  if (!(gain > 0)) return;
+  const next = game.mult * gain;
+  if (Number.isFinite(next) && next < 1e300) { game.mult = next; return; }
+  const l = multLog10() + Math.log10(gain);
+  const t = Math.floor(l / MULT_TIER_EXP);
+  game.multTier = t;
+  game.mult = Math.pow(10, l - t * MULT_TIER_EXP);
+}
+
+export function infinityRankOf(log10val) {
+  if (log10val === Infinity) return 1;
+  if (!Number.isFinite(log10val) || log10val < FLOAT_LOG10_MAX) return 0;
+  return Math.floor((log10val - FLOAT_LOG10_MAX) / MULT_TIER_EXP) + 1;
+}
+
+export function formatBeyondInfinity(log10val) {
+  const r = infinityRankOf(log10val);
+  return r <= 1 ? "Infinity!!" : `Infinity^${r}!!`;
+}
+
+export function getDamageTitle(dmg, log10val) {
+  const rank = infinityRankOf(typeof log10val === "number" ? log10val : (Number.isFinite(dmg) ? Math.log10(Math.max(1, dmg)) : Infinity));
+  if (rank >= 3) return { title: "神の想定をワンパンした", quote: "「Infinityの果てで、神が土下座している」", cls: "text-rainbow" };
+  if (rank === 2) return { title: "宇宙そのものをワンパンした", quote: "「宇宙のメモリの、その先へ!!」", cls: "text-rainbow" };
+  if (rank === 1) return { title: "開発者の想定をワンパンした", quote: "「Infinity!! 宇宙のメモリが足りない!!」", cls: "text-rainbow" };
   if (dmg >= 1e68) return { title: "ゲームの計算上限を破壊した", quote: "「無量大数!? もう数字の意味が分からん!!」", cls: "text-rainbow" };
   if (dmg >= 1e60) return { title: "概念としての魔王を消去した", quote: "「……（存在ごと消滅）」", cls: "text-rainbow" };
   if (dmg >= 1e52) return { title: "ビッグバンをやり直した", quote: "「世界が最初から始まったぞ」", cls: "text-rainbow" };
@@ -98,6 +137,8 @@ export const game = {
   level: 1,
   atk: 120,
   mult: 1,
+  multTier: 0,
+  finalLog10: 0,
   isSuperAT: false,
   superLoops: 0,
   specialCount: 0,
@@ -142,6 +183,5 @@ export function initEnemyQueue() {
 }
 
 export function recordSlump(marker = null) {
-  const power = Math.max(1, game.atk * game.mult);
-  game.slumpLog.push({ g: game.games, val: Math.log10(power), marker });
+  game.slumpLog.push({ g: game.games, val: powerLog10(), marker });
 }

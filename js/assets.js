@@ -3,7 +3,7 @@
 // 未配置・読み込み失敗時は自動で sprites.js のフォールバック描画へ切り替わる
 // =========================================================================
 
-import { ASSET_MANIFEST } from "./config.js";
+import { ASSET_MANIFEST } from "./config.js?v=8";
 
 export const ENABLE_EXTERNAL_ASSETS = true;
 

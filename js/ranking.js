@@ -4,8 +4,8 @@
 // - 未設定時・オフライン時は localStorage ローカルランキングへ安全にフォールバック
 // =========================================================================
 
-import { MACHINES } from "./config.js";
-import { formatJPNumber, getDamageTitle } from "./state.js";
+import { MACHINES } from "./config.js?v=8";
+import { formatJPNumber, getDamageTitle, infinityRankOf, formatBeyondInfinity } from "./state.js?v=8";
 
 /**
  * Firebase プロジェクト設定（公開時にご自身の Firebase コンソールから取得した値を設定）
@@ -53,7 +53,10 @@ export function setPlayerName(name) {
   return cleaned;
 }
 
-export function toLog10Damage(dmg) {
+export function toLog10Damage(dmg, log10val) {
+  if (typeof log10val === "number" && Number.isFinite(log10val)) {
+    return Math.min(999999, Math.max(0, log10val));
+  }
   if (!Number.isFinite(dmg)) return 999999;
   return Math.log10(Math.max(1, dmg));
 }
@@ -100,15 +103,15 @@ function saveLocalScore(entry) {
 /**
  * 1プレイ確定時のスコアを登録する（オンライン設定時はFirestore、未設定時はローカル保存）
  */
-export async function submitScore({ machineIdx, finalDamage, games, maxIssen, superLoops }) {
+export async function submitScore({ machineIdx, finalDamage, finalLog10, games, maxIssen, superLoops }) {
   const machine = MACHINES[machineIdx] || MACHINES[0];
-  const titleObj = getDamageTitle(finalDamage);
+  const titleObj = getDamageTitle(finalDamage, finalLog10);
   const entry = {
     playerName: getPlayerName(),
     machineId: machine.id,
     machineName: machine.name,
-    log10Damage: toLog10Damage(finalDamage),
-    displayDamage: formatJPNumber(finalDamage),
+    log10Damage: toLog10Damage(finalDamage, finalLog10),
+    displayDamage: infinityRankOf(finalLog10 || 0) > 0 ? formatBeyondInfinity(finalLog10) : formatJPNumber(finalDamage),
     title: titleObj.title,
     games: Number(games) || 0,
     maxIssen: Number(maxIssen) || 0,

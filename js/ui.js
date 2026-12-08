@@ -9,7 +9,7 @@ import {
   CUSTOM_LAMP,
   CUSTOM_SE,
   CUSTOM_CUTIN
-} from "./config.js";
+} from "./config.js?v=8";
 import {
   game,
   runtime,
@@ -17,15 +17,18 @@ import {
   persistSave,
   resetSave,
   formatJPNumber,
-  getDamageTitle
-} from "./state.js";
-import { sound } from "./sound.js";
-import { getAssetImage } from "./assets.js";
+  getDamageTitle,
+  multLog10,
+  infinityRankOf,
+  formatBeyondInfinity
+} from "./state.js?v=8";
+import { sound } from "./sound.js?v=8";
+import { getAssetImage } from "./assets.js?v=8";
 import {
   fetchTopScores,
   getPlayerName,
   setPlayerName
-} from "./ranking.js";
+} from "./ranking.js?v=8";
 
 // DOM参照キャッシュ
 export const dom = {};
@@ -329,7 +332,7 @@ export function renderModal() {
   const s = saveData.stats;
   dom.statsGrid.innerHTML = `
     <div class="flex justify-between"><span class="text-zinc-400">総プレイ回数</span><span class="text-white">${s.plays}回</span></div>
-    <div class="flex justify-between"><span class="text-zinc-400">自己ベストダメージ</span><span class="text-rainbow">${formatJPNumber(s.bestDmg)}</span></div>
+    <div class="flex justify-between"><span class="text-zinc-400">自己ベストダメージ</span><span class="text-rainbow">${s.bestLog10 && infinityRankOf(s.bestLog10) > 0 ? formatBeyondInfinity(s.bestLog10) : formatJPNumber(s.bestDmg)}</span></div>
     <div class="flex justify-between"><span class="text-zinc-400">最高到達称号</span><span class="text-amber-300">${s.bestTitle}</span></div>
     <div class="flex justify-between"><span class="text-zinc-400">最大一閃連数</span><span class="text-rose-300">${s.maxIssen}連</span></div>
     <div class="flex justify-between"><span class="text-zinc-400">上位AT最大ループ</span><span class="text-fuchsia-300">${s.maxSuper}ループ</span></div>
@@ -379,7 +382,8 @@ export function updateHUD() {
   const lvStr = `Lv.${formatJPNumber(game.level)}`;
   dom.lvDisplay.textContent = lvStr;
   dom.headerLvBadge.textContent = lvStr;
-  dom.multDisplay.textContent = `×${formatJPNumber(game.mult)}`;
+  const ml = multLog10();
+  dom.multDisplay.textContent = infinityRankOf(ml) > 0 ? `×${formatBeyondInfinity(ml)}` : `×${formatJPNumber(game.mult)}`;
   dom.comboText.textContent = `${game.games}G`;
 
   if (game.state === STATE.ISSEN) {

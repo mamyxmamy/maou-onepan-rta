@@ -4,7 +4,7 @@
 // ※厳守：UI破壊なし・先バレなし・時間上乗せなし（通常30.00s / 上位15.00s固定）
 // =========================================================================
 
-import { STATE, MACHINES } from "./config.js";
+import { STATE, MACHINES } from "./config.js?v=8";
 import {
   game,
   runtime,
@@ -13,9 +13,13 @@ import {
   initEnemyQueue,
   recordSlump,
   formatJPNumber,
-  getDamageTitle
-} from "./state.js";
-import { sound, vibrate } from "./sound.js";
+  getDamageTitle,
+  applyMultGain,
+  powerLog10,
+  infinityRankOf,
+  formatBeyondInfinity
+} from "./state.js?v=8";
+import { sound, vibrate } from "./sound.js?v=8";
 import {
   getCanvasSize,
   setCanvasJustInvert,
@@ -24,9 +28,9 @@ import {
   spawnLevelUpPopup,
   spawnDamagePopup,
   spawnParticles
-} from "./renderer.js";
-import { setReelGrid, triggerReelReverseSpin } from "./reel.js";
-import { submitScore } from "./ranking.js";
+} from "./renderer.js?v=8";
+import { setReelGrid, triggerReelReverseSpin } from "./reel.js?v=8";
+import { submitScore } from "./ranking.js?v=8";
 import {
   dom,
   flashLamps,
@@ -37,7 +41,7 @@ import {
   unlockAchievement,
   updateHUD,
   drawSlumpGraph
-} from "./ui.js";
+} from "./ui.js?v=8";
 
 // 6種の違和感演出（特化・引き戻し濃厚）
 export function triggerAnomaly() {
@@ -82,6 +86,8 @@ export function startNewRun() {
   game.level = 1;
   game.atk = 120;
   game.mult = 1;
+  game.multTier = 0;
+  game.finalLog10 = 0;
   game.isSuperAT = false;
   game.superLoops = 0;
   game.specialCount = 0;
@@ -114,7 +120,8 @@ export function startNewRun() {
 export function processNormalGame() {
   const m = MACHINES[runtime.selectedMachineIdx];
   game.games++;
-  const lvGain = game.isSuperAT ? 140 : 12;
+  const expLv = Math.max(0, Math.floor(powerLog10()));
+  const lvGain = game.isSuperAT ? 140 + expLv * 25 : 12 + expLv * 3;
   game.level += lvGain;
   game.atk += lvGain * 18;
   triggerHeroSwing();
@@ -144,7 +151,7 @@ export function processNormalGame() {
     flashLamps(780, true);
     vibrate([80, 40, 200]);
     const gain = 100 * multBoost;
-    game.mult *= gain;
+    applyMultGain(gain);
     setReelGrid("MID_CHERRY", `中段チェリー!! ×${formatJPNumber(gain)}倍 & 特化直撃!!`, "text-rainbow");
     triggerHeroSwing("#e879f9");
     spawnDamagePopup(game.atk * game.mult);
@@ -167,7 +174,7 @@ export function processNormalGame() {
       flashLamps(300);
     }
     const gain = 5 * multBoost;
-    game.mult *= gain;
+    applyMultGain(gain);
     setReelGrid(
       isStrongCherry ? "STRONG_CHERRY" : "CHANCE",
       isStrongCherry ? `強チェリー!! ×${gain}倍!!` : `チャンス目!! ×${gain}倍!!`,
@@ -188,7 +195,7 @@ export function processNormalGame() {
     sound.playRare();
     flashLamps(240);
     const gain = 2 * multBoost;
-    game.mult *= gain;
+    applyMultGain(gain);
     setReelGrid(
       isSuika ? "WM" : "WEAK_CHERRY",
       isSuika ? `スイカ!! ×${gain}倍!!` : `弱チェリー!! ×${gain}倍!!`,
@@ -255,7 +262,7 @@ export function stepIssenRush() {
   if (game.issenCombo > game.maxIssenThisRun) game.maxIssenThisRun = game.issenCombo;
   if (game.issenCombo >= 15) unlockAchievement("issen_15");
 
-  game.mult *= 2;
+  applyMultGain(2);
   game.shake = 7;
   triggerHeroSwing("#facc15");
   slashFrontEnemy();
@@ -280,6 +287,7 @@ export function stepIssenRush() {
 
 export function processST7Game() {
   game.games++;
+  const expLv = Math.max(0, Math.floor(powerLog10()));
   triggerHeroSwing();
   slashFrontEnemy();
   const hitRate = game.isSuperAT ? (1 / 12) : (1 / 15);
@@ -291,8 +299,8 @@ export function processST7Game() {
 
     if (isRainbow7) {
       const gain = Math.max(100, tierMult * 4);
-      const lvGain = 450 * game.st7Combo;
-      game.mult *= gain;
+      const lvGain = 450 * game.st7Combo + expLv * 20;
+      applyMultGain(gain);
       game.level += lvGain;
       game.atk += lvGain * 36;
       game.stTimeLeft = 5.0; // STタイマーのみリセット（メイン時間上乗せなし）
@@ -305,8 +313,8 @@ export function processST7Game() {
       triggerHeroSwing("#e879f9");
       spawnDamagePopup(gain, "虹7 ×");
     } else {
-      const lvGain = 120 * game.st7Combo;
-      game.mult *= tierMult;
+      const lvGain = 120 * game.st7Combo + expLv * 10;
+      applyMultGain(tierMult);
       game.level += lvGain;
       game.atk += lvGain * 24;
       game.stTimeLeft = 5.0; // STタイマーのみリセット（メイン時間上乗せなし）
@@ -350,13 +358,13 @@ export function resolveChoice(pick) {
     sound.playKyuin(3);
     flashLamps(750, true);
     vibrate([60, 30, 160]);
-    game.mult *= 100;
+    applyMultGain(100);
     showCutin(getCutinText("choiceWin"), "rainbow");
     setReelGrid("RB7", "3択正解!! 攻撃力×100倍!!", "text-rainbow");
     recordSlump("special");
   } else {
     sound.playRare();
-    game.mult *= 2;
+    applyMultGain(2);
     showCutin("惜しい!! 参加賞 ×2倍", "gold");
   }
   game.state = STATE.NORMAL;
@@ -390,7 +398,7 @@ export function triggerGodFreeze() {
 
   setTimeout(() => {
     dom.blackoutOverlay.classList.add("hidden");
-    game.mult *= 7777;
+    applyMultGain(7777);
     game.isSuperAT = true;
     game.superLoops = Math.max(1, game.superLoops);
     game.state = STATE.NORMAL;
@@ -439,6 +447,7 @@ export function executeMaouOnePan() {
   }
 
   game.finalDamage = game.atk * game.mult * judgeMult;
+  game.finalLog10 = powerLog10() + Math.log10(judgeMult);
   game.state = STATE.MAOU_HITSTOP;
   sound.stopBgm();
   triggerHeroSwing("#ffffff");
@@ -482,11 +491,11 @@ export function showResultScreen() {
   if (game.pushTaps >= 150) unlockAchievement("push_150");
   if (game.superLoops >= 5) unlockAchievement("super_5");
 
-  const t = getDamageTitle(game.finalDamage);
+  const t = getDamageTitle(game.finalDamage, game.finalLog10);
   dom.resTitle.textContent = t.title;
   dom.resTitle.className = `text-sm font-black leading-tight truncate ${t.cls}`;
   dom.resQuote.textContent = t.quote;
-  dom.resDamage.textContent = formatJPNumber(game.finalDamage);
+  dom.resDamage.textContent = infinityRankOf(game.finalLog10) > 0 ? formatBeyondInfinity(game.finalLog10) : formatJPNumber(game.finalDamage);
   dom.resGames.textContent = `${game.games}G`;
   dom.resIssen.textContent = `${game.maxIssenThisRun}連`;
   dom.resSuper.textContent = `${game.superLoops}ループ`;
@@ -513,13 +522,15 @@ export function showResultScreen() {
   comebackRate = Math.min(0.92, comebackRate + (game.setting - 1) * 0.035);
   const willComeback = Math.random() < comebackRate;
 
-  const isNew = game.finalDamage > saveData.stats.bestDmg;
+  const bestLog10 = saveData.stats.bestLog10 || (saveData.stats.bestDmg > 0 ? Math.log10(saveData.stats.bestDmg) : 0);
+  const isNew = game.finalLog10 > bestLog10;
   dom.resNewRecord.classList.toggle("hidden", !isNew);
   if (!willComeback) {
     if (game.specialCount === 0 && game.superLoops === 0) unlockAchievement("kakenuke");
     saveData.stats.plays++;
     if (isNew) {
-      saveData.stats.bestDmg = game.finalDamage;
+      saveData.stats.bestDmg = Number.isFinite(game.finalDamage) ? game.finalDamage : Number.MAX_VALUE;
+      saveData.stats.bestLog10 = game.finalLog10;
       saveData.stats.bestTitle = t.title;
     }
     if (game.maxIssenThisRun > saveData.stats.maxIssen) saveData.stats.maxIssen = game.maxIssenThisRun;
@@ -529,6 +540,7 @@ export function showResultScreen() {
     submitScore({
       machineIdx: runtime.selectedMachineIdx,
       finalDamage: game.finalDamage,
+      finalLog10: game.finalLog10,
       games: game.games,
       maxIssen: game.maxIssenThisRun,
       superLoops: game.superLoops

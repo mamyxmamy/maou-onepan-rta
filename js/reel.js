@@ -3,8 +3,8 @@
 // （通常時は有効5ライン完全非表示 opacity: 0、成立時のみネオン発光）
 // =========================================================================
 
-import { REEL_SVGS } from "./sprites.js";
-import { getAssetImage, SYMBOL_TO_ASSET_KEY } from "./assets.js";
+import { REEL_SVGS } from "./sprites.js?v=8";
+import { getAssetImage, SYMBOL_TO_ASSET_KEY } from "./assets.js?v=8";
 
 let reelWindowFlash = null;
 let reelRoleText = null;

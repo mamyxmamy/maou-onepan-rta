@@ -3,10 +3,10 @@
 // （ロード・迫る魔王城・背面ダッシュ勇者・武器3段階進化・敵行列＆真っ二つ・魔王戦）
 // =========================================================================
 
-import { STATE, ENEMY_KEYS } from "./config.js";
-import { game, initEnemyQueue, formatJPNumber } from "./state.js";
-import { HERO_SPRITES, ENEMY_SPRITES, SPRITE_MAOU } from "./sprites.js";
-import { getAssetImage } from "./assets.js";
+import { STATE, ENEMY_KEYS } from "./config.js?v=8";
+import { game, initEnemyQueue, formatJPNumber } from "./state.js?v=8";
+import { HERO_SPRITES, ENEMY_SPRITES, SPRITE_MAOU } from "./sprites.js?v=8";
+import { getAssetImage } from "./assets.js?v=8";
 
 let lcdContainer = null;
 let canvas = null;
