@@ -105,6 +105,7 @@ export function initDOM() {
   dom.tabRanking = document.getElementById("tab-ranking");
   dom.tabCustom = document.getElementById("tab-custom");
   dom.tabStats = document.getElementById("tab-stats");
+  dom.tabSpec = document.getElementById("tab-spec");
   dom.playerNameInput = document.getElementById("player-name-input");
   dom.rankingModeBadge = document.getElementById("ranking-mode-badge");
   dom.rankFilterBtns = Array.from(document.querySelectorAll(".rank-filter-btn"));
@@ -259,6 +260,73 @@ export async function renderRankingList() {
   }).join("");
 }
 
+
+// ===== 確率表（1回完走で解放） =====
+function rateText(r) {
+  if (!r || r <= 0) return "-";
+  const d = 1 / r;
+  return "1/" + (d >= 100 ? Math.round(d).toLocaleString("ja-JP") : d.toFixed(1));
+}
+function pctText(r) { return (r * 100).toFixed(r * 100 % 1 === 0 ? 0 : 1) + "%"; }
+
+export function renderSpec() {
+  if (!dom.tabSpec) return;
+  if ((saveData.stats.plays || 0) < 1) {
+    dom.tabSpec.innerHTML = `<div class="p-4 rounded-xl bg-zinc-900 border border-zinc-800 text-center space-y-1.5">
+      <div class="text-2xl">🔒</div>
+      <div class="font-black text-zinc-200">確率表はまだ解放されていません</div>
+      <div class="text-[10px] text-zinc-400">まずは1回、魔王をワンパンして完走してみよう。<br>完走すると全機種の確率が見られるようになります。</div>
+    </div>`;
+    return;
+  }
+  const row = (k, v) => `<div class="flex justify-between gap-2"><span class="text-zinc-400">${k}</span><span class="text-white text-right">${v}</span></div>`;
+  const machineCards = MACHINES.map(m => {
+    const combined = m.weakRate + m.strongRate + m.kakuteiRate;
+    return `<div class="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 space-y-1 font-bold">
+      <div class="font-black text-cyan-300">${m.name}</div>
+      ${row("GOD（ロングフリーズ）", rateText(m.godRate))}
+      ${row("確定役（中段チェリー）", rateText(m.kakuteiRate))}
+      ${row("強レア役（強チェリー/チャンス目）", rateText(m.strongRate))}
+      ${row("弱レア役（弱チェリー/スイカ）", rateText(m.weakRate))}
+      ${row("レア役合算", rateText(combined))}
+      ${row("特化振り分け", m.issenShare >= 1 ? "一閃100%" : `一閃 ${pctText(m.issenShare)} / 7揃いST ${pctText(1 - m.issenShare)}`)}
+      ${row("一閃継続率", `通常 ${pctText(m.issenCont)} / 上位 ${pctText(m.issenSuperCont)}`)}
+    </div>`;
+  }).join("");
+  dom.tabSpec.innerHTML = `
+    <div class="text-[10px] text-zinc-500 font-bold">※確率は毎ゲーム独立抽選。設定はプレイ開始ごとに1〜6を均等抽選。</div>
+    ${machineCards}
+    <div class="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 space-y-1 font-bold">
+      <div class="font-black text-amber-300">特化ゾーン突入率</div>
+      ${row("確定役から", "100%")}
+      ${row("強レア役から", "40%")}
+      ${row("弱レア役から", "10%")}
+      ${row("通常攻撃から（謎当選）", "0.2%")}
+      ${row("一閃RUSH", "1回ごとに倍率×2、2連目以降は継続抽選に外れるまで継続")}
+      ${row("7揃いST", "7揃い 1/15（上位 1/12）・虹7は15%・倍率 15×2^(連数-1)")}
+    </div>
+    <div class="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 space-y-1 font-bold">
+      <div class="font-black text-fuchsia-300">上位AT（裏・神覚醒RUSH）中</div>
+      ${row("レア役合算", "1/10（弱 1/19・強 1/24・確定 1/200）")}
+      ${row("レア役の倍率", "通常時の10倍（×20 / ×50 / ×1000）")}
+      ${row("GOD", "通常時と同じ確率で抽選（当選で×7777）")}
+    </div>
+    <div class="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 space-y-1 font-bold">
+      <div class="font-black text-emerald-300">3択チャレンジ＆魔王戦</div>
+      ${row("3択の発生", "残り10秒未満で毎ゲーム5%（1プレイ1回まで）")}
+      ${row("3択の報酬", "正解 ×100倍 / ハズレ ×2倍")}
+      ${row("確定ナビ率", "設定1〜3: 8% / 設定4: 25% / 設定5〜6: 55% / 上位中: 75%")}
+      ${row("魔王JUST判定", "中心±0.09: JUST ×50 / ±0.22: GREAT ×5 / ±0.38: GOOD ×2 / それ以外 MISS ×1")}
+    </div>
+    <div class="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 space-y-1 font-bold">
+      <div class="font-black text-rose-300">引き戻し（ツラヌキ）</div>
+      ${row("通常AT終了時", "基本25% / 最終ダメージ1兆以上 50% / 1京以上 75%")}
+      ${row("上位ATの継続", "50%")}
+      ${row("設定ボーナス", "（設定−1）×3.5% を加算（上限92%）")}
+      ${row("GOD揃い", "×7777倍＋上位AT確定突入")}
+    </div>`;
+}
+
 export function switchModalTab(tabKey) {
   dom.modalTabs.forEach(t => {
     const active = t.dataset.tab === tabKey;
@@ -270,6 +338,8 @@ export function switchModalTab(tabKey) {
   dom.tabRanking.classList.toggle("hidden", tabKey !== "ranking");
   dom.tabCustom.classList.toggle("hidden", tabKey !== "custom");
   dom.tabStats.classList.toggle("hidden", tabKey !== "stats");
+  dom.tabSpec.classList.toggle("hidden", tabKey !== "spec");
+  if (tabKey === "spec") renderSpec();
 
   if (tabKey === "ranking") {
     if (dom.playerNameInput) dom.playerNameInput.value = getPlayerName();
@@ -482,7 +552,7 @@ export function drawSlumpGraph() {
 export function openXShare() {
   const m = MACHINES[runtime.selectedMachineIdx];
   const t = getDamageTitle(game.finalDamage);
-  const text = `【魔王ワンパンRTA】\n機種：${m.name}\n最終ダメージ：${formatJPNumber(game.finalDamage)}\n称号：『${t.title}』\n戦績：${game.games}G / 最大一閃${game.maxIssenThisRun}連 / 上位${game.superLoops}ループ\n#魔王ワンパンRTA`;
+  const text = `【爆速レベリングRTA】\n機種：${m.name}\n最終ダメージ：${formatJPNumber(game.finalDamage)}\n称号：『${t.title}』\n戦績：${game.games}G / 最大一閃${game.maxIssenThisRun}連 / 上位${game.superLoops}ループ\n#爆速レベリングRTA`;
   window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, "_blank", "noopener");
 }
 

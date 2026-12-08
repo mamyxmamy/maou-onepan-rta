@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>魔王ワンパンRTA | 30秒超圧縮パチスロRPG</title>
-  <meta name="description" content="30秒完結・超高速インフレのパチスロRPG『魔王ワンパンRTA』。3機種台選び・一閃0G連・7揃いST・裏神覚醒RUSHで魔王を無量大数ダメージでワンパンせよ！" />
+  <title>爆速レベリングRTA | 30秒超圧縮パチスロRPG</title>
+  <meta name="description" content="30秒完結・爆速レベリングのパチスロRPG『爆速レベリングRTA』。3機種台選び・一閃0G連・7揃いST・裏神覚醒RUSHでレベルと火力を無限にインフレさせ、魔王をワンパンせよ！" />
   <meta name="theme-color" content="#08080c" />
-  <meta property="og:title" content="魔王ワンパンRTA | 30秒超圧縮パチスロRPG" />
+  <meta property="og:title" content="爆速レベリングRTA | 30秒超圧縮パチスロRPG" />
   <meta property="og:description" content="思考停止で気持ちいい爆走爽快感 × スマスロの上乗せ・特化・ツラヌキ脳汁。30秒で魔王をワンパンせよ！" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="./assets/kv_title.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="魔王ワンパンRTA" />
+  <meta name="twitter:title" content="爆速レベリングRTA" />
   <meta name="twitter:description" content="30秒完結・超高速インフレパチスロRPG。目指せ無量大数ワンパン！" />
   <meta name="twitter:image" content="./assets/kv_title.png" />
   <link rel="icon" type="image/png" href="./assets/sym_red7.png" />
@@ -126,7 +126,7 @@
       <div id="title-overlay" class="absolute inset-0 bg-gradient-to-b from-zinc-950/90 via-black/85 to-zinc-950/92 z-40 flex flex-col items-center justify-between p-3 text-center">
         <div>
           <div class="text-[10px] font-black tracking-[0.22em] text-cyan-400">30秒超圧縮パチスロRPG</div>
-          <h1 class="text-2xl font-black text-rainbow tracking-tight leading-tight mt-0.5">魔王ワンパンRTA</h1>
+          <h1 class="mt-0.5"><img src="assets/logo_title.png" alt="爆速レベリングRTA" class="w-full max-w-[380px] mx-auto mix-blend-screen" /></h1>
         </div>
 
         <!-- 3機種台選びカード（左右ボタン＆スワイプ対応） -->
@@ -276,11 +276,12 @@
         <button id="modal-close-btn" class="px-2.5 py-1 rounded-lg bg-zinc-800 border border-zinc-600 text-xs font-black text-white active:scale-95">閉じる</button>
       </div>
 
-      <div class="grid grid-cols-4 gap-1 my-2">
+      <div class="grid grid-cols-5 gap-1 my-2">
         <button data-tab="ach" class="modal-tab py-1.5 rounded-lg bg-amber-600 text-white text-[11px] font-black">実績</button>
         <button data-tab="ranking" class="modal-tab py-1.5 rounded-lg bg-zinc-800 text-zinc-300 text-[11px] font-black">👑 順位</button>
         <button data-tab="custom" class="modal-tab py-1.5 rounded-lg bg-zinc-800 text-zinc-300 text-[11px] font-black">カスタム</button>
         <button data-tab="stats" class="modal-tab py-1.5 rounded-lg bg-zinc-800 text-zinc-300 text-[11px] font-black">戦績</button>
+        <button data-tab="spec" class="modal-tab py-1.5 rounded-lg bg-zinc-800 text-zinc-300 text-[11px] font-black">確率</button>
       </div>
 
       <div class="flex-1 overflow-y-auto no-scrollbar space-y-2 pb-2">
@@ -325,6 +326,8 @@
           </div>
         </div>
 
+        <div id="tab-spec" class="hidden space-y-2 text-xs"></div>
+
         <div id="tab-stats" class="hidden space-y-2.5 text-xs">
           <div id="stats-grid" class="p-3 rounded-xl bg-zinc-900 border border-zinc-800 space-y-1.5 font-bold"></div>
           <div class="p-3 rounded-xl bg-rose-950/40 border border-rose-900/70 text-center">
@@ -336,6 +339,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/main.js?v=9"></script>
+  <script type="module" src="./js/main.js?v=10"></script>
 </body>
 </html>

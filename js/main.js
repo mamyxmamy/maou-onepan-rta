@@ -16,7 +16,7 @@ import {
   updateUnreadDot,
   updateHUD,
   bindModalAndUtilityEvents
-} from "./ui.js?v=8";
+} from "./ui.js?v=10";
 import {
   startNewRun,
   stepIssenRush,

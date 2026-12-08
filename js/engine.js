@@ -41,7 +41,7 @@ import {
   unlockAchievement,
   updateHUD,
   drawSlumpGraph
-} from "./ui.js?v=8";
+} from "./ui.js?v=10";
 
 // 6種の違和感演出（特化・引き戻し濃厚）
 export function triggerAnomaly() {
