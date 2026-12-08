@@ -21,7 +21,7 @@ import {
   multLog10,
   infinityRankOf,
   formatBeyondInfinity
-} from "./state.js?v=15";
+} from "./state.js?v=16";
 import { sound } from "./sound.js?v=9";
 import { getAssetImage } from "./assets.js?v=8";
 import {
@@ -59,6 +59,10 @@ export function initDOM() {
   dom.choiceBtns = Array.from(document.querySelectorAll(".choice-btn"));
   dom.maouPrompt = document.getElementById("maou-prompt");
   dom.blackoutOverlay = document.getElementById("blackout-overlay");
+  dom.superIntro = document.getElementById("super-intro");
+  dom.superIntroInner = document.getElementById("super-intro-inner");
+  dom.superIntroSub = document.getElementById("super-intro-sub");
+  dom.superFlash = document.getElementById("super-flash");
   dom.blackoutLine = document.getElementById("blackout-line");
   dom.blackoutText = document.getElementById("blackout-text");
   dom.blackoutSub = document.getElementById("blackout-sub");
@@ -640,6 +644,26 @@ async function buildResultCardBlob(dmgText, t, m) {
   g.fillText("爆速レベリングRTA　https://mamyxmamy.github.io/maou-onepan-rta/", W / 2, 578);
 
   return new Promise((resolve) => cv.toBlob(resolve, "image/png"));
+}
+
+
+export function showSuperIntro(subText) {
+  if (!dom.superIntro || !dom.superIntroInner) return;
+  if (subText && dom.superIntroSub) dom.superIntroSub.textContent = subText;
+  if (dom.superFlash) {
+    dom.superFlash.classList.remove("super-flash-play");
+    void dom.superFlash.offsetWidth;
+    dom.superFlash.classList.add("super-flash-play");
+  }
+  dom.superIntro.classList.remove("hidden");
+  dom.superIntro.classList.add("flex");
+  dom.superIntroInner.classList.remove("super-intro-play");
+  void dom.superIntroInner.offsetWidth;
+  dom.superIntroInner.classList.add("super-intro-play");
+  setTimeout(() => {
+    dom.superIntro.classList.add("hidden");
+    dom.superIntro.classList.remove("flex");
+  }, 1850);
 }
 
 export async function openXShare() {

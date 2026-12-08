@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=M+PLUS+1p:wght@700;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/base.css?v=5" />
+  <link rel="stylesheet" href="./css/base.css?v=6" />
   <link rel="stylesheet" href="./css/lcd.css?v=3" />
   <link rel="stylesheet" href="./css/reel.css?v=6" />
 </head>
@@ -116,7 +116,14 @@
       </div>
 
       <!-- プチュン（ブラックアウト）オーバーレイ -->
-      <div id="blackout-overlay" class="hidden absolute inset-0 bg-black z-50 flex flex-col items-center justify-center p-4 text-center">
+      <div id="super-flash" class="absolute inset-0 bg-white opacity-0 pointer-events-none z-30"></div>
+          <div id="super-intro" class="absolute inset-0 hidden items-center justify-center pointer-events-none z-30">
+            <div id="super-intro-inner" class="text-center">
+              <div class="font-black text-4xl sm:text-5xl text-rainbow drop-shadow-[0_0_18px_rgba(232,121,249,0.9)]">裏・神覚醒RUSH!!</div>
+              <div id="super-intro-sub" class="mt-2 font-black text-sm text-amber-200 drop-shadow-[0_0_10px_rgba(250,204,21,0.8)]">上位AT突入!! 15.00秒</div>
+            </div>
+          </div>
+          <div id="blackout-overlay" class="hidden absolute inset-0 bg-black z-50 flex flex-col items-center justify-center p-4 text-center">
         <div id="blackout-line" class="hidden w-full h-1 bg-white shadow-[0_0_26px_#ffffff]"></div>
         <div id="blackout-text" class="hidden text-3xl font-black text-rainbow tracking-widest drop-shadow-[0_0_20px_rgba(255,255,255,0.85)]">GOD 覚醒</div>
         <div id="blackout-sub" class="hidden text-xs font-black text-amber-300 mt-2">攻撃力×7777倍 ＋ 上位AT確定</div>
@@ -344,6 +351,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/main.js?v=15"></script>
+  <script type="module" src="./js/main.js?v=16"></script>
 </body>
 </html>

@@ -110,6 +110,8 @@ export const CUSTOM_CUTIN = [
 export const ASSET_MANIFEST = {
   bg_castle_sky: "./assets/bg_castle_sky.png",
   bg_god_aura: "./assets/bg_god_aura.png",
+  hero_side1: "./assets/hero_side1.png",
+  hero_side2: "./assets/hero_side2.png",
   hero_back_run1: "./assets/hero_back_run1.png",
   hero_back_run2: "./assets/hero_back_run2.png",
   weapon_lv1_iron: "./assets/weapon_lv1_iron.png",

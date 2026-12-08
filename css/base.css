@@ -115,3 +115,17 @@ html, body {
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+
+@keyframes superIntroZoom {
+  0% { transform: scale(0.45) rotate(-3deg); opacity: 0; }
+  16% { transform: scale(1.14) rotate(1deg); opacity: 1; }
+  30% { transform: scale(1.0); }
+  78% { opacity: 1; transform: scale(1.03); }
+  100% { transform: scale(1.06); opacity: 0; }
+}
+.super-intro-play { animation: superIntroZoom 1.8s ease-out forwards; }
+@keyframes superFlashAnim {
+  0% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+.super-flash-play { animation: superFlashAnim 0.55s ease-out forwards; }
