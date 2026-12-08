@@ -26,8 +26,10 @@
 }
 
 .reel-cell img {
-  max-height: 34px;
+  max-height: 92%;
+  max-width: 92%;
   width: auto;
+  height: auto;
   object-fit: contain;
   pointer-events: none;
 }

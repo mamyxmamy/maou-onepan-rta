@@ -25,6 +25,25 @@ import {
   updateGameTick
 } from "./engine.js";
 
+// 設計サイズ 430x764 を基準に、画面がそれより大きい端末では筐体ごと等比拡大する。
+// 固定px指定の文字・ボタン・リール図柄まで一括で大きくし、相対的な小ささ（読めなさ）を防ぐ。
+const DESIGN_W = 430;
+const DESIGN_H = 764;
+function fitStage() {
+  const cab = document.getElementById("cabinet");
+  if (!cab) return;
+  const scale = Math.min(window.innerWidth / DESIGN_W, window.innerHeight / DESIGN_H);
+  if (scale > 1.02) {
+    cab.style.zoom = String(scale);
+    cab.style.width = DESIGN_W + "px";
+    cab.style.height = DESIGN_H + "px";
+  } else {
+    cab.style.zoom = "";
+    cab.style.width = "";
+    cab.style.height = "";
+  }
+}
+
 function onPushDown(e) {
   if (e) e.preventDefault();
   sound.init();
@@ -133,6 +152,9 @@ function bindInputEvents() {
 
 function boot() {
   try {
+    fitStage();
+    window.addEventListener("resize", fitStage);
+    window.addEventListener("orientationchange", fitStage);
     initDOM();
     initRenderer();
     initReel();
