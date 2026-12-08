@@ -4,7 +4,7 @@
 // =========================================================================
 
 import { STATE, ENEMY_KEYS } from "./config.js?v=8";
-import { game, initEnemyQueue, formatJPNumber } from "./state.js?v=24";
+import { game, initEnemyQueue, formatJPNumber } from "./state.js?v=25";
 import { HERO_SPRITES, ENEMY_SPRITES, SPRITE_MAOU } from "./sprites.js?v=8";
 import { getAssetImage } from "./assets.js?v=8";
 
@@ -243,85 +243,102 @@ function drawBackHeroAndWeapon(now, speedMult) {
     }
   }
 
-  const heroPng = getAssetImage(dashFrame === 0 ? "hero_back_run1" : "hero_back_run2");
-  const sprite = heroPng || HERO_SPRITES[tier][dashFrame];
-  const sw = heroPng ? 78 : sprite.width;
-  const sh = heroPng ? 78 : sprite.height;
-
-  // 完全な後ろ姿で描画（反転なし）
-  ctx2d.imageSmoothingEnabled = Boolean(heroPng);
-  ctx2d.save();
-  ctx2d.translate(hx, hy);
-  ctx2d.drawImage(
-    sprite,
-    -(sw * scale) / 2,
-    -(sh * scale) / 2,
-    sw * scale,
-    sh * scale
-  );
-  ctx2d.restore();
-
-  // 剣は常時左右にブンブン振る（攻撃時は従来の大振り優先）
-  const startA = game.swingDir > 0 ? -2.25 : 0.65;
-  const endA = game.swingDir > 0 ? 0.65 : -2.25;
-  const t = 1 - game.swingProgress;
-  let ang;
-  if (game.swingProgress > 0) {
-    ang = startA + (endA - startA) * t;
-  } else {
-    const interval = game.isSuperAT ? 165 : 250;
-    const phase = now % (interval * 2);
-    const dir = phase < interval ? 1 : -1;
-    const p = (phase % interval) / interval;
-    const eased = 1 - Math.pow(1 - p, 2);
-    const s = dir > 0 ? -2.25 : 0.65;
-    const e = dir > 0 ? 0.65 : -2.25;
-    ang = s + (e - s) * eased;
-  }
-
-  const weaponKey = tier === 3 ? "weapon_lv3_rainbow" : tier === 2 ? "weapon_lv2_gold" : "weapon_lv1_iron";
-  const weaponPng = getAssetImage(weaponKey);
-
-  ctx2d.save();
-  ctx2d.translate(hx + 18 * scale, hy - 4 * scale);
-  ctx2d.rotate(ang);
-
-  if (weaponPng) {
+  const heroSheet = getAssetImage("hero_run12");
+  if (heroSheet) {
+    // 12コマ生成シート（等身騎士・頭上ペンデュラム剣）で描画。足元は旧スプライトの接地位置に合わせる
+    const CELL = 384;
+    const fi = Math.floor(now / Math.max(30, frameInterval * 0.55)) % 12;
+    const DH = 114 * scale;
     ctx2d.imageSmoothingEnabled = true;
-    const wSize = (tier === 3 ? 72 : tier === 2 ? 62 : 52) * scale;
-    ctx2d.drawImage(weaponPng, -wSize * 0.14, -wSize * 0.5, wSize, wSize);
+    ctx2d.drawImage(
+      heroSheet,
+      fi * CELL, 0, CELL, CELL,
+      hx - DH / 2,
+      hy + 39 * scale - DH * 0.97,
+      DH,
+      DH
+    );
   } else {
-    const bladeLen = tier === 3 ? 56 : tier === 2 ? 46 : 36;
-    const bladeW = tier === 3 ? 10 : tier === 2 ? 7.5 : 5;
-    ctx2d.fillStyle = "#78350f";
-    ctx2d.fillRect(-6, -2.5, 10, 5);
-    ctx2d.fillStyle = "#facc15";
-    ctx2d.fillRect(2, -9, 4, 18);
-    if (tier === 3) {
-      const bg = ctx2d.createLinearGradient(6, 0, 6 + bladeLen, 0);
-      bg.addColorStop(0, "#38bdf8");
-      bg.addColorStop(0.45, "#facc15");
-      bg.addColorStop(1, "#ff2a55");
-      ctx2d.fillStyle = bg;
-      ctx2d.shadowColor = "#e879f9";
-      ctx2d.shadowBlur = 14;
-    } else if (tier === 2) {
-      ctx2d.fillStyle = "#fde047";
-      ctx2d.shadowColor = "#facc15";
-      ctx2d.shadowBlur = 9;
+    const heroPng = getAssetImage(dashFrame === 0 ? "hero_back_run1" : "hero_back_run2");
+    const sprite = heroPng || HERO_SPRITES[tier][dashFrame];
+    const sw = heroPng ? 78 : sprite.width;
+    const sh = heroPng ? 78 : sprite.height;
+
+    // 完全な後ろ姿で描画（反転なし）
+    ctx2d.imageSmoothingEnabled = Boolean(heroPng);
+    ctx2d.save();
+    ctx2d.translate(hx, hy);
+    ctx2d.drawImage(
+      sprite,
+      -(sw * scale) / 2,
+      -(sh * scale) / 2,
+      sw * scale,
+      sh * scale
+    );
+    ctx2d.restore();
+
+    // 剣は常時左右にブンブン振る（攻撃時は従来の大振り優先）
+    const startA = game.swingDir > 0 ? -2.25 : 0.65;
+    const endA = game.swingDir > 0 ? 0.65 : -2.25;
+    const t = 1 - game.swingProgress;
+    let ang;
+    if (game.swingProgress > 0) {
+      ang = startA + (endA - startA) * t;
     } else {
-      ctx2d.fillStyle = "#e2e8f0";
+      const interval = game.isSuperAT ? 165 : 250;
+      const phase = now % (interval * 2);
+      const dir = phase < interval ? 1 : -1;
+      const p = (phase % interval) / interval;
+      const eased = 1 - Math.pow(1 - p, 2);
+      const s = dir > 0 ? -2.25 : 0.65;
+      const e = dir > 0 ? 0.65 : -2.25;
+      ang = s + (e - s) * eased;
     }
-    ctx2d.beginPath();
-    ctx2d.moveTo(6, -bladeW / 2);
-    ctx2d.lineTo(6 + bladeLen - 8, -bladeW / 2);
-    ctx2d.lineTo(6 + bladeLen, 0);
-    ctx2d.lineTo(6 + bladeLen - 8, bladeW / 2);
-    ctx2d.lineTo(6, bladeW / 2);
-    ctx2d.closePath();
-    ctx2d.fill();
+
+    const weaponKey = tier === 3 ? "weapon_lv3_rainbow" : tier === 2 ? "weapon_lv2_gold" : "weapon_lv1_iron";
+    const weaponPng = getAssetImage(weaponKey);
+
+    ctx2d.save();
+    ctx2d.translate(hx + 18 * scale, hy - 4 * scale);
+    ctx2d.rotate(ang);
+
+    if (weaponPng) {
+      ctx2d.imageSmoothingEnabled = true;
+      const wSize = (tier === 3 ? 72 : tier === 2 ? 62 : 52) * scale;
+      ctx2d.drawImage(weaponPng, -wSize * 0.14, -wSize * 0.5, wSize, wSize);
+    } else {
+      const bladeLen = tier === 3 ? 56 : tier === 2 ? 46 : 36;
+      const bladeW = tier === 3 ? 10 : tier === 2 ? 7.5 : 5;
+      ctx2d.fillStyle = "#78350f";
+      ctx2d.fillRect(-6, -2.5, 10, 5);
+      ctx2d.fillStyle = "#facc15";
+      ctx2d.fillRect(2, -9, 4, 18);
+      if (tier === 3) {
+        const bg = ctx2d.createLinearGradient(6, 0, 6 + bladeLen, 0);
+        bg.addColorStop(0, "#38bdf8");
+        bg.addColorStop(0.45, "#facc15");
+        bg.addColorStop(1, "#ff2a55");
+        ctx2d.fillStyle = bg;
+        ctx2d.shadowColor = "#e879f9";
+        ctx2d.shadowBlur = 14;
+      } else if (tier === 2) {
+        ctx2d.fillStyle = "#fde047";
+        ctx2d.shadowColor = "#facc15";
+        ctx2d.shadowBlur = 9;
+      } else {
+        ctx2d.fillStyle = "#e2e8f0";
+      }
+      ctx2d.beginPath();
+      ctx2d.moveTo(6, -bladeW / 2);
+      ctx2d.lineTo(6 + bladeLen - 8, -bladeW / 2);
+      ctx2d.lineTo(6 + bladeLen, 0);
+      ctx2d.lineTo(6 + bladeLen - 8, bladeW / 2);
+      ctx2d.lineTo(6, bladeW / 2);
+      ctx2d.closePath();
+      ctx2d.fill();
+    }
+    ctx2d.restore();
   }
-  ctx2d.restore();
 }
 
 // 魔王ワンパン JUST（×50）銀河消滅演出（超新星リング＋銀河渦＋星屑フラッシュ）

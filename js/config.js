@@ -114,6 +114,7 @@ export const ASSET_MANIFEST = {
   hero_side2: "./assets/hero_side2.png",
   hero_back_run1: "./assets/hero_back_run1.png",
   hero_back_run2: "./assets/hero_back_run2.png",
+  hero_run12: "./assets/hero_run12.png",
   weapon_lv1_iron: "./assets/weapon_lv1_iron.png",
   weapon_lv2_gold: "./assets/weapon_lv2_gold.png",
   weapon_lv3_rainbow: "./assets/weapon_lv3_rainbow.png",
