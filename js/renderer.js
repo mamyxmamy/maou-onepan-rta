@@ -4,7 +4,7 @@
 // =========================================================================
 
 import { STATE, ENEMY_KEYS } from "./config.js?v=8";
-import { game, initEnemyQueue, formatJPNumber } from "./state.js?v=19";
+import { game, initEnemyQueue, formatJPNumber } from "./state.js?v=20";
 import { HERO_SPRITES, ENEMY_SPRITES, SPRITE_MAOU } from "./sprites.js?v=8";
 import { getAssetImage } from "./assets.js?v=8";
 
@@ -425,7 +425,7 @@ export function renderFrame(now, dt, speedMult) {
     }
   }
 
-  // 3. 擬似3Dネオングリッド無限ロード
+  // 3. 魔王城への石畳ロード＆荒野
   const groundGrad = ctx2d.createLinearGradient(0, vpY, 0, ch);
   if (game.isSuperAT) {
     groundGrad.addColorStop(0, "#210a3d");
@@ -434,8 +434,8 @@ export function renderFrame(now, dt, speedMult) {
     groundGrad.addColorStop(0, "#2b0909");
     groundGrad.addColorStop(1, "#0d0404");
   } else {
-    groundGrad.addColorStop(0, "#05142b");
-    groundGrad.addColorStop(1, "#03050a");
+    groundGrad.addColorStop(0, "#17101f");
+    groundGrad.addColorStop(1, "#050308");
   }
   ctx2d.fillStyle = groundGrad;
   ctx2d.fillRect(0, vpY, cw, ch - vpY);
@@ -445,29 +445,85 @@ export function renderFrame(now, dt, speedMult) {
     : (game.timeLeft <= 10 && game.state === STATE.NORMAL) ? "#c084fc"
     : "#38bdf8";
 
-  ctx2d.strokeStyle = gridColor;
-  ctx2d.globalAlpha = 0.56;
-  ctx2d.lineWidth = 1.5;
-
-  [-1.8, -1.0, -0.35, 0.35, 1.0, 1.8].forEach(lane => {
+  // 石畳の帯（12分割・スクロール）
+  const bandOff = (1 - game.roadOffset);
+  for (let k = 0; k < 12; k++) {
+    const zA = (k + bandOff) / 12;
+    if (zA >= 0.999) continue;
+    const zB = Math.min(1, (k + 1 + bandOff) / 12);
+    const aL = project3D(-1.24, zA), aR = project3D(1.24, zA);
+    const bL = project3D(-1.24, zB), bR = project3D(1.24, zB);
+    const depth = aL.depth;
+    let fill;
+    if (game.isSuperAT) fill = `hsl(${(now * 0.35 + k * 9) % 360}, 45%, ${9 + depth * 9 + (k % 2) * 3}%)`;
+    else if (game.state === STATE.ISSEN || game.state === STATE.ST7) fill = `hsl(12, 30%, ${8 + depth * 8 + (k % 2) * 3}%)`;
+    else fill = `hsl(258, 13%, ${8 + depth * 9 + (k % 2) * 3.5}%)`;
+    ctx2d.fillStyle = fill;
+    ctx2d.beginPath();
+    ctx2d.moveTo(bL.x, bL.y);
+    ctx2d.lineTo(bR.x, bR.y);
+    ctx2d.lineTo(aR.x, aR.y);
+    ctx2d.lineTo(aL.x, aL.y);
+    ctx2d.closePath();
+    ctx2d.fill();
+    // 石の目地（横）
+    ctx2d.strokeStyle = "rgba(0, 0, 0, 0.45)";
+    ctx2d.lineWidth = Math.max(0.7, 1.6 * depth);
+    ctx2d.beginPath();
+    ctx2d.moveTo(aL.x, aL.y);
+    ctx2d.lineTo(aR.x, aR.y);
+    ctx2d.stroke();
+    // 石の目地（縦・互い違い）
+    ctx2d.strokeStyle = "rgba(0, 0, 0, 0.30)";
+    ctx2d.lineWidth = Math.max(0.6, 1.2 * depth);
+    [-0.62, 0.05, 0.68].forEach((lane, li) => {
+      const l = lane + (k % 2 === 0 ? 0 : 0.31) * (li === 1 ? 0 : 1);
+      const t1 = project3D(l, zA), t2 = project3D(l, zB);
+      ctx2d.beginPath();
+      ctx2d.moveTo(t2.x, t2.y);
+      ctx2d.lineTo(t1.x, t1.y);
+      ctx2d.stroke();
+    });
+    // 荒野の岩・枯れ草（帯ごとの疑似乱数で配置）
+    const h1 = Math.abs(Math.sin(k * 12.9898) * 43758.5453) % 1;
+    const h2 = Math.abs(Math.sin(k * 78.233) * 12543.21) % 1;
+    const sideSign = h1 < 0.28 ? -1 : 1;
+    const zM = (zA + zB) / 2;
+    if (h1 < 0.56) {
+      const rp = project3D(sideSign * (1.62 + h2 * 1.05), zM);
+      const rs = 9 * rp.scale * (0.7 + h2 * 0.6);
+      ctx2d.fillStyle = game.isSuperAT ? "#2c2137" : "#241d2e";
+      ctx2d.beginPath();
+      ctx2d.moveTo(rp.x - rs, rp.y);
+      ctx2d.lineTo(rp.x - rs * 0.35, rp.y - rs * 0.75);
+      ctx2d.lineTo(rp.x + rs * 0.25, rp.y - rs * 0.95);
+      ctx2d.lineTo(rp.x + rs, rp.y - rs * 0.3);
+      ctx2d.lineTo(rp.x + rs * 0.8, rp.y);
+      ctx2d.closePath();
+      ctx2d.fill();
+    } else if (h1 < 0.82) {
+      const gp = project3D(sideSign * (1.55 + h2 * 1.2), zM);
+      const gs = 8 * gp.scale;
+      ctx2d.strokeStyle = "#57482a";
+      ctx2d.lineWidth = Math.max(0.7, 1.1 * gp.scale);
+      [-0.5, 0, 0.5].forEach(fan => {
+        ctx2d.beginPath();
+        ctx2d.moveTo(gp.x, gp.y);
+        ctx2d.quadraticCurveTo(gp.x + fan * gs * 0.7, gp.y - gs * 0.7, gp.x + fan * gs * 1.25, gp.y - gs * (1.05 - Math.abs(fan) * 0.3));
+        ctx2d.stroke();
+      });
+    }
+  }
+  // 道の両縁（灯篭の明かり色）
+  [-1.24, 1.24].forEach(lane => {
     const pBot = project3D(lane, 0);
+    ctx2d.strokeStyle = game.isSuperAT ? gridColor : "rgba(214, 178, 106, 0.5)";
+    ctx2d.lineWidth = 2;
     ctx2d.beginPath();
     ctx2d.moveTo(vpX, vpY);
     ctx2d.lineTo(pBot.x, ch);
     ctx2d.stroke();
   });
-
-  for (let i = 0; i < 10; i++) {
-    const z = (i / 10 + (1 - game.roadOffset) / 10) % 1;
-    const pL = project3D(-1.8, z);
-    const pR = project3D(1.8, z);
-    ctx2d.lineWidth = 1 + (1 - z) * 2.2;
-    ctx2d.beginPath();
-    ctx2d.moveTo(pL.x, pL.y);
-    ctx2d.lineTo(pR.x, pR.y);
-    ctx2d.stroke();
-  }
-  ctx2d.globalAlpha = 1;
 
   // 4. 両脇の石灯篭（火袋が明滅する本格仕様）
   for (let i = 0; i < 6; i++) {
