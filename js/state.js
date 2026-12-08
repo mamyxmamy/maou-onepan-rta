@@ -55,8 +55,16 @@ export function infinityRankOf(log10val) {
 }
 
 export function formatBeyondInfinity(log10val) {
+  // Infinity は最終単位として固定し、その後ろに通常の命数（万・億…無量大数）で
+  // 超過分を数える。後ろの単位も上限（1e300）まで達したら Infinity^2 へ繰り上がる。
   const r = infinityRankOf(log10val);
-  return r <= 1 ? "Infinity!!" : `Infinity^${r}!!`;
+  if (r <= 0) return "Infinity!!";
+  const head = r > 1 ? `Infinity^${r}` : "Infinity";
+  const base = FLOAT_LOG10_MAX + (r - 1) * MULT_TIER_EXP;
+  const frac = Number.isFinite(log10val) ? Math.max(0, log10val - base) : 0;
+  const trailing = Math.pow(10, frac);
+  if (trailing >= 10000) return `${head} ${formatJPNumber(trailing)}!!`;
+  return `${head}!!`;
 }
 
 export function getDamageTitle(dmg, log10val) {
