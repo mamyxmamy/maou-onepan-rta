@@ -21,7 +21,7 @@ import {
   multLog10,
   infinityRankOf,
   formatBeyondInfinity, beyondInfinityParts
-} from "./state.js?v=26";
+} from "./state.js?v=27";
 import { sound } from "./sound.js?v=9";
 import { getAssetImage } from "./assets.js?v=8";
 import {

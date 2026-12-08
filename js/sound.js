@@ -3,7 +3,7 @@
 // ＆ Vibration API
 // =========================================================================
 
-import { saveData, runtime } from "./state.js?v=26";
+import { saveData, runtime } from "./state.js?v=27";
 
 const BGM_BASE_GAIN = 0.22;
 const SE_BASE_GAIN = 0.78;
@@ -119,6 +119,19 @@ export class SoundEngine {
           const src = this.ctx.createBufferSource();
           src.buffer = buf;
           src.loop = true;
+          // MP3のエンコーダパディング（先頭・末尾の無音）をループ点から外し、継ぎ目を無くす
+          try {
+            const ch0 = buf.getChannelData(0);
+            const TH = 0.008;
+            let head = 0;
+            while (head < ch0.length && Math.abs(ch0[head]) <= TH) head++;
+            let tail = ch0.length - 1;
+            while (tail > head && Math.abs(ch0[tail]) <= TH) tail--;
+            if (tail - head > buf.sampleRate) {
+              src.loopStart = head / buf.sampleRate;
+              src.loopEnd = (tail + 1) / buf.sampleRate;
+            }
+          } catch (e) {}
           src.connect(this.bgmGain);
           src.start();
           this.bgmSource = src;

@@ -19,7 +19,7 @@ import {
   powerLog10,
   infinityRankOf,
   formatBeyondInfinity
-} from "./state.js?v=26";
+} from "./state.js?v=27";
 import { sound, vibrate } from "./sound.js?v=9";
 import {
   getCanvasSize,
@@ -29,7 +29,7 @@ import {
   spawnLevelUpPopup,
   spawnDamagePopup,
   spawnParticles
-} from "./renderer.js?v=26";
+} from "./renderer.js?v=27";
 import { setReelGrid, triggerReelReverseSpin } from "./reel.js?v=8";
 import { submitScore } from "./ranking.js?v=8";
 import {
@@ -41,7 +41,7 @@ import {
   flashPushAnomalyLabel,
   unlockAchievement,
   updateHUD,
-  drawSlumpGraph, showSuperIntro } from "./ui.js?v=26";
+  drawSlumpGraph, showSuperIntro } from "./ui.js?v=27";
 
 // 6種の違和感演出（特化・引き戻し濃厚）
 export function triggerAnomaly() {
@@ -70,15 +70,13 @@ export function triggerAnomaly() {
 }
 
 // 爽快感3点セット用ヘルパー（v26）
-function killHitstop() {
-  const d = Math.floor(powerLog10());
-  const t = Math.min(0.055, 0.024 + Math.max(0, d - 3) * 0.0015);
-  if (t > (game.hitstop || 0)) game.hitstop = t;
-}
 function registerHit() {
-  game.comboHits = (game.comboHits || 0) + 1;
-  game.comboTimer = 1.2;
-  sound.playAttack(game.comboHits);
+  // 直近2秒の攻撃密度で斬撃音の音程が上がる（密度が下がれば自然に戻る）
+  if (!Array.isArray(game.hitTimes)) game.hitTimes = [];
+  game.hitTimes.push(game.runTime);
+  const cutoff = game.runTime - 2.0;
+  while (game.hitTimes.length && game.hitTimes[0] < cutoff) game.hitTimes.shift();
+  sound.playAttack(Math.min(16, game.hitTimes.length));
 }
 function celebrateDigit(d) {
   if (d < 4) return;
@@ -124,8 +122,7 @@ export function startNewRun() {
   game.runTime = 0;
   game._digitBest = 0;
   game._digitAt = -10;
-  game.comboHits = 0;
-  game.comboTimer = 0;
+  game.hitTimes = [];
   game.hitstop = 0;
   game.digitFlash = 0;
   game.choiceTriggered = false;
@@ -158,7 +155,6 @@ export function processNormalGame() {
   game.atk += lvGain * 18;
   triggerHeroSwing();
   slashFrontEnemy();
-    killHitstop();
   spawnLevelUpPopup(lvGain);
   if (game.games % 2 === 0) sound.playLevelUp();
 
@@ -184,6 +180,7 @@ export function processNormalGame() {
     sound.playKakutei();
     flashLamps(780, true);
     vibrate([80, 40, 200]);
+    game.hitstop = Math.max(game.hitstop || 0, 0.08);
     const gain = 100 * multBoost;
     applyMultGain(gain);
     setReelGrid("MID_CHERRY", `中段チェリー!! ×${formatJPNumber(gain)}倍 & 特化直撃!!`, "text-rainbow");
@@ -304,7 +301,6 @@ export function stepIssenRush() {
   game.shake = 7;
   triggerHeroSwing("#facc15");
   slashFrontEnemy();
-    killHitstop();
   sound.playIssen(game.issenCombo);
   vibrate([35]);
   flashLamps(220);
@@ -329,7 +325,6 @@ export function processST7Game() {
   const expLv = Math.max(0, Math.floor(powerLog10()));
   triggerHeroSwing();
   slashFrontEnemy();
-    killHitstop();
   const hitRate = game.isSuperAT ? (1 / 12) : (1 / 15);
   if (Math.random() < hitRate) {
     game.st7Combo++;
@@ -431,8 +426,8 @@ export function triggerGodFreeze() {
     vibrate([400]);
     dom.blackoutLine.classList.add("hidden");
     dom.blackoutText.textContent = "GOD 覚醒";
-    showSuperIntro("GOD覚醒!! 攻撃力×7777倍 ＋ 上位AT");
-    dom.blackoutSub.textContent = "攻撃力×7777倍 ＋ 上位AT確定";
+    showSuperIntro("GOD覚醒!! 倍率×7777 ＋ 桁ブースト ＋ 上位AT");
+    dom.blackoutSub.textContent = "倍率×7777 ＋ 桁ブースト ＋ 上位AT確定";
     dom.blackoutText.classList.remove("hidden");
     dom.blackoutSub.classList.remove("hidden");
     flashLamps(1200, true);
@@ -440,11 +435,14 @@ export function triggerGodFreeze() {
 
   setTimeout(() => {
     dom.blackoutOverlay.classList.add("hidden");
+    const godDigitBonus = Math.min(30, Math.floor(multLog10() / 2));
     applyMultGain(7777);
+    if (godDigitBonus > 0) applyMultGain(Math.pow(10, godDigitBonus));
+    game.hitstop = Math.max(game.hitstop || 0, 0.12);
     game.isSuperAT = true;
     game.superLoops = Math.max(1, game.superLoops);
     game.state = STATE.NORMAL;
-    setReelGrid("GOD", "GOD揃い!! ×7777倍 & 上位AT確定!!", "text-rainbow");
+    setReelGrid("GOD", "GOD揃い!! 倍率×7777＆桁ブースト!! 上位AT確定!!", "text-rainbow");
     setPushMode("rainbow", "GOD PUSH", "裏・神覚醒RUSH!!", true);
     sound.startBgm("super");
     recordSlump("god");
@@ -771,10 +769,6 @@ export function updateGameTick(dt) {
   if (game.swingProgress > 0) game.swingProgress = Math.max(0, game.swingProgress - dt * 6.5);
   if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 32);
 
-  if (game.comboTimer > 0) {
-    game.comboTimer -= dt;
-    if (game.comboTimer <= 0) game.comboHits = 0;
-  }
   if (game.digitFlash > 0) game.digitFlash = Math.max(0, game.digitFlash - dt * 1.1);
   const dNow = Math.floor(Math.max(powerLog10(), multLog10()));
   if (dNow > (game._digitBest || 0)) { game._digitBest = dNow; celebrateDigit(dNow); }
