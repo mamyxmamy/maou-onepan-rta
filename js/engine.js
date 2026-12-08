@@ -18,7 +18,7 @@ import {
   powerLog10,
   infinityRankOf,
   formatBeyondInfinity
-} from "./state.js?v=12";
+} from "./state.js?v=13";
 import { sound, vibrate } from "./sound.js?v=9";
 import {
   getCanvasSize,
@@ -28,7 +28,7 @@ import {
   spawnLevelUpPopup,
   spawnDamagePopup,
   spawnParticles
-} from "./renderer.js?v=12";
+} from "./renderer.js?v=13";
 import { setReelGrid, triggerReelReverseSpin } from "./reel.js?v=8";
 import { submitScore } from "./ranking.js?v=8";
 import {
@@ -41,7 +41,7 @@ import {
   unlockAchievement,
   updateHUD,
   drawSlumpGraph
-} from "./ui.js?v=12";
+} from "./ui.js?v=13";
 
 // 6種の違和感演出（特化・引き戻し濃厚）
 export function triggerAnomaly() {
@@ -422,16 +422,16 @@ export function triggerGodFreeze() {
 
 export function startMaouFinale() {
   game.state = STATE.MAOU_CHARGE;
-  game.chargeTime = 3.0;
+  game.chargeTime = 1.2;
   game.ringProgress = 0;
   game.maouZoom = 0;
   game.maouSplit = 0;
   game.galaxyBlast = 0;
   runtime.isHolding = false;
-  dom.maouPrompt.textContent = "連打でパワーチャージ!!";
+  dom.maouPrompt.textContent = "魔王降臨!!";
   dom.maouPrompt.classList.remove("hidden");
-  setPushMode("red", "連打!!", "魔王降臨チャージ!!", true);
-  setReelGrid("R7", "魔王城到達!! 連打でオーラを溜めろ!!", "text-rose-400");
+  setPushMode("red", "決戦!!", "魔王降臨!!", true);
+  setReelGrid("R7", "魔王城到達!! 決戦の時!!", "text-rose-400");
   updateHUD();
 }
 
@@ -526,7 +526,7 @@ export function showResultScreen() {
       rowR("一閃RUSH突入", game.runIssen, "text-rose-300") +
       rowR("7揃いST突入", game.runSeven, "text-yellow-300");
   }
-  setPushMode("", "完走!!", "おつかれさま!!", false);
+  setPushMode("", "もう1回!!", "叩いて再戦!!", false);
 
   // 設定示唆トロフィー（右上）
   dom.resTrophy.classList.add("hidden");
@@ -555,6 +555,12 @@ export function showResultScreen() {
   if (!willComeback) {
     if (game.specialCount === 0 && game.superLoops === 0) unlockAchievement("kakenuke");
     saveData.stats.plays++;
+    saveData.stats.totalGames = (saveData.stats.totalGames || 0) + game.games;
+    saveData.stats.lifeWeak = (saveData.stats.lifeWeak || 0) + game.runWeak;
+    saveData.stats.lifeStrong = (saveData.stats.lifeStrong || 0) + game.runStrong;
+    saveData.stats.lifeKakutei = (saveData.stats.lifeKakutei || 0) + game.runKakutei;
+    saveData.stats.lifeIssen = (saveData.stats.lifeIssen || 0) + game.runIssen;
+    saveData.stats.lifeSeven = (saveData.stats.lifeSeven || 0) + game.runSeven;
     if (isNew) {
       saveData.stats.bestDmg = Number.isFinite(game.finalDamage) ? game.finalDamage : Number.MAX_VALUE;
       saveData.stats.bestLog10 = game.finalLog10;

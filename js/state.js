@@ -80,7 +80,7 @@ function createDefaultSave() {
     unlocked: [],
     unread: false,
     custom: { lamp: "red", se: "kyuin", cutin: "std" },
-    stats: { plays: 0, bestDmg: 0, bestTitle: "-", maxIssen: 0, maxSuper: 0, godCount: 0 }
+    stats: { plays: 0, bestDmg: 0, bestTitle: "-", maxIssen: 0, maxSuper: 0, godCount: 0, totalGames: 0, lifeWeak: 0, lifeStrong: 0, lifeKakutei: 0, lifeIssen: 0, lifeSeven: 0 }
   };
 }
 

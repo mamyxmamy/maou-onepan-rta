@@ -21,7 +21,7 @@ import {
   multLog10,
   infinityRankOf,
   formatBeyondInfinity
-} from "./state.js?v=12";
+} from "./state.js?v=13";
 import { sound } from "./sound.js?v=9";
 import { getAssetImage } from "./assets.js?v=8";
 import {
@@ -92,7 +92,7 @@ export function initDOM() {
   dom.pushBtn = document.getElementById("push-btn");
   dom.pushLabel = document.getElementById("push-label");
   dom.pushSub = document.getElementById("push-sub");
-  dom.vibToggle = document.getElementById("vib-toggle");
+  dom.vibToggle = document.getElementById("vib-toggle"); dom.vibImg = document.getElementById("vib-img"); dom.muteImg = document.getElementById("mute-img");
   dom.muteToggle = document.getElementById("mute-toggle");
   dom.modalOpenBtn = document.getElementById("modal-open-btn");
   dom.unreadDot = document.getElementById("unread-dot");
@@ -407,6 +407,20 @@ export function renderModal() {
     <div class="flex justify-between"><span class="text-zinc-400">最大一閃連数</span><span class="text-rose-300">${s.maxIssen}連</span></div>
     <div class="flex justify-between"><span class="text-zinc-400">上位AT最大ループ</span><span class="text-fuchsia-300">${s.maxSuper}ループ</span></div>
     <div class="flex justify-between"><span class="text-zinc-400">総GODフリーズ</span><span class="text-amber-200">${s.godCount}回</span></div>
+    <div class="flex justify-between"><span class="text-zinc-400">総回転数</span><span class="text-white">${(s.totalGames || 0).toLocaleString("ja-JP")}G</span></div>
+    ${(() => {
+      const G = s.totalGames || 0;
+      const rt = (n) => G > 0 && n > 0 ? `1/${(G / n).toFixed(1)}` : "―";
+      const row = (k, n, cls) => `<div class="flex justify-between"><span class="text-zinc-400">${k}</span><span class="${cls}">${rt(n)}<span class="text-zinc-500 text-[9px]"> (${n || 0}回)</span></span></div>`;
+      return row("通算レア役合算", (s.lifeWeak || 0) + (s.lifeStrong || 0) + (s.lifeKakutei || 0) + (s.godCount || 0), "text-amber-300")
+        + row("通算・弱レア役", s.lifeWeak, "text-zinc-200")
+        + row("通算・強レア役", s.lifeStrong, "text-zinc-200")
+        + row("通算・確定役", s.lifeKakutei, "text-fuchsia-300")
+        + row("通算・GOD", s.godCount, "text-rainbow")
+        + row("通算・一閃RUSH突入", s.lifeIssen, "text-rose-300")
+        + row("通算・7揃いST突入", s.lifeSeven, "text-yellow-300")
+        + `<div class="text-[8px] text-zinc-600 pt-0.5">※小役の通算集計は途中バージョンから開始（それ以前の分は含みません）</div>`;
+    })()}
     <div class="flex justify-between"><span class="text-zinc-400">実績解除数</span><span class="text-cyan-300">${count} / ${ACHIEVEMENTS.length}</span></div>
   `;
 
@@ -559,16 +573,19 @@ export function openXShare() {
 export function bindModalAndUtilityEvents() {
   dom.vibToggle.addEventListener("click", () => {
     runtime.vibEnabled = !runtime.vibEnabled;
-    dom.vibToggle.textContent = runtime.vibEnabled ? "📳 振動ON" : "📳 振動OFF";
-    dom.vibToggle.className = runtime.vibEnabled
-      ? "py-1.5 px-2 rounded-lg bg-zinc-800 border border-cyan-500/60 text-[10px] font-black text-cyan-200 active:scale-95"
-      : "py-1.5 px-2 rounded-lg bg-zinc-900 border border-zinc-700 text-[10px] font-black text-zinc-500 active:scale-95";
+    if (dom.vibImg) {
+      dom.vibImg.src = runtime.vibEnabled ? "assets/btn_vib_on.png" : "assets/btn_vib_off.png";
+      dom.vibImg.alt = runtime.vibEnabled ? "振動ON" : "振動OFF";
+    }
   });
 
   dom.muteToggle.addEventListener("click", () => {
     sound.init();
     sound.setMuted(!sound.muted);
-    dom.muteToggle.textContent = sound.muted ? "🔇 音OFF" : "🔊 音ON";
+    if (dom.muteImg) {
+      dom.muteImg.src = sound.muted ? "assets/btn_snd_off.png" : "assets/btn_snd_on.png";
+      dom.muteImg.alt = sound.muted ? "音OFF" : "音ON";
+    }
   });
 
   dom.backSeatBtn.addEventListener("click", () => {
