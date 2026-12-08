@@ -15,10 +15,11 @@ import {
   formatJPNumber,
   getDamageTitle,
   applyMultGain,
+  multLog10,
   powerLog10,
   infinityRankOf,
   formatBeyondInfinity
-} from "./state.js?v=21";
+} from "./state.js?v=22";
 import { sound, vibrate } from "./sound.js?v=9";
 import {
   getCanvasSize,
@@ -28,7 +29,7 @@ import {
   spawnLevelUpPopup,
   spawnDamagePopup,
   spawnParticles
-} from "./renderer.js?v=21";
+} from "./renderer.js?v=22";
 import { setReelGrid, triggerReelReverseSpin } from "./reel.js?v=8";
 import { submitScore } from "./ranking.js?v=8";
 import {
@@ -40,7 +41,7 @@ import {
   flashPushAnomalyLabel,
   unlockAchievement,
   updateHUD,
-  drawSlumpGraph, showSuperIntro } from "./ui.js?v=21";
+  drawSlumpGraph, showSuperIntro } from "./ui.js?v=22";
 
 // 6種の違和感演出（特化・引き戻し濃厚）
 export function triggerAnomaly() {
@@ -100,6 +101,7 @@ export function startNewRun() {
   game.runIssen = 0;
   game.runSeven = 0;
   game.pushTaps = 0;
+  game.runTime = 0;
   game.choiceTriggered = false;
   game.lastJudge = "GOOD";
   game.finalDamage = 0;
@@ -511,6 +513,13 @@ export function showResultScreen() {
   dom.resIssen.textContent = `${game.maxIssenThisRun}連`;
   dom.resSuper.textContent = `${game.superLoops}ループ`;
   dom.resJudge.textContent = game.lastJudge;
+  dom.resLv.textContent = `Lv.${formatJPNumber(game.level)}`;
+  const mlNow = multLog10();
+  dom.resMult.textContent = infinityRankOf(mlNow) > 0 ? `×${formatBeyondInfinity(mlNow)}` : `×${formatJPNumber(game.mult)}`;
+  const fmtTime = (sec) => { const m = Math.floor(sec / 60); return m > 0 ? `${m}分${(sec % 60).toFixed(1)}秒` : `${sec.toFixed(1)}秒`; };
+  dom.resTime.textContent = fmtTime(game.runTime);
+  dom.resSetting.textContent = `設定${game.setting}`;
+  dom.resSetting.className = game.setting >= 6 ? "text-rainbow" : game.setting === 5 ? "text-amber-300" : game.setting === 4 ? "text-zinc-100" : "text-zinc-400";
 
   // 今回の実績確率（小役カウンタから算出）
   if (dom.resRates) {
@@ -568,6 +577,10 @@ export function showResultScreen() {
       saveData.stats.bestTitle = t.title;
     }
     if (game.maxIssenThisRun > saveData.stats.maxIssen) saveData.stats.maxIssen = game.maxIssenThisRun;
+    if (game.runTime > 0 && (saveData.stats.bestTimeSec === 0 || game.runTime < saveData.stats.bestTimeSec)) {
+      saveData.stats.bestTimeSec = game.runTime;
+      dom.resTime.textContent += " ★ベスト";
+    }
     if (game.superLoops > saveData.stats.maxSuper) saveData.stats.maxSuper = game.superLoops;
     saveData.stats.godCount += game.godCount;
     persistSave();
@@ -638,6 +651,7 @@ export function triggerComebackUpperAT() {
 }
 
 export function updateGameTick(dt) {
+  if (game.state !== STATE.RESULT) game.runTime += dt;
   const speedMult = game.isSuperAT ? 3.5
     : (game.state === STATE.ISSEN || game.state === STATE.ST7) ? 2.4
     : (game.timeLeft <= 10 && game.state === STATE.NORMAL) ? 1.6

@@ -21,7 +21,7 @@ import {
   multLog10,
   infinityRankOf,
   formatBeyondInfinity
-} from "./state.js?v=21";
+} from "./state.js?v=22";
 import { sound } from "./sound.js?v=9";
 import { getAssetImage } from "./assets.js?v=8";
 import {
@@ -87,6 +87,8 @@ export function initDOM() {
   dom.resIssen = document.getElementById("res-issen");
   dom.resSuper = document.getElementById("res-super");
   dom.resJudge = document.getElementById("res-judge"); dom.resRates = document.getElementById("res-rates");
+  dom.resLv = document.getElementById("res-lv"); dom.resMult = document.getElementById("res-mult");
+  dom.resTime = document.getElementById("res-time"); dom.resSetting = document.getElementById("res-setting");
   dom.slumpCanvas = document.getElementById("slump-canvas");
   dom.retryBtn = document.getElementById("retry-btn");
   dom.resRankBtn = document.getElementById("res-rank-btn");
