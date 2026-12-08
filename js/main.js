@@ -71,6 +71,16 @@ function onPushUp() {
 }
 
 function bindInputEvents() {
+  // 長押し時のコピー／画像保存などのコンテキストメニューを抑止（入力欄は除く）
+  window.addEventListener("contextmenu", e => {
+    if (e.target.closest("input, textarea")) return;
+    e.preventDefault();
+  });
+  window.addEventListener("dragstart", e => {
+    if (e.target.closest("input, textarea")) return;
+    e.preventDefault();
+  });
+
   dom.pushBtn.addEventListener("pointerdown", onPushDown);
   window.addEventListener("pointerup", onPushUp);
   window.addEventListener("pointercancel", onPushUp);

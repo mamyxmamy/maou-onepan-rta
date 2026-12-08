@@ -89,6 +89,8 @@
 
 .push-btn {
   position: relative;
+  touch-action: none;
+  -webkit-touch-callout: none;
   border-radius: 9999px;
   border: 3px solid #67e8f9;
   background: radial-gradient(circle at 30% 25%, #38bdf8 0%, #0284c7 55%, #082f49 100%);

@@ -4,6 +4,20 @@
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* 名前入力欄だけは選択・長押しペーストを許可する */
+input, textarea {
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: default;
+}
+
+/* 画像の長押し保存メニュー／ドラッグを抑止する */
+img, canvas {
+  -webkit-user-drag: none;
+  user-drag: none;
 }
 
 html, body {
