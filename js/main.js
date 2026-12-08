@@ -23,7 +23,7 @@ import {
   resolveChoice,
   executeMaouOnePan,
   updateGameTick
-} from "./engine.js";
+} from "./engine.js?v=7";
 
 // 設計サイズ 430x764 を基準に、画面がそれより大きい端末では筐体ごと等比拡大する。
 // 固定px指定の文字・ボタン・リール図柄まで一括で大きくし、相対的な小ささ（読めなさ）を防ぐ。

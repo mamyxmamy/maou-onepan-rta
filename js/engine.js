@@ -509,7 +509,7 @@ export function showResultScreen() {
   }
 
   // 引き戻し（上位ATツラヌキ）抽選
-  let comebackRate = game.isSuperAT ? 0.70 : game.finalDamage >= 1e16 ? 0.75 : game.finalDamage >= 1e12 ? 0.50 : 0.25;
+  let comebackRate = game.isSuperAT ? 0.50 : game.finalDamage >= 1e16 ? 0.75 : game.finalDamage >= 1e12 ? 0.50 : 0.25;
   comebackRate = Math.min(0.92, comebackRate + (game.setting - 1) * 0.035);
   const willComeback = Math.random() < comebackRate;
 
