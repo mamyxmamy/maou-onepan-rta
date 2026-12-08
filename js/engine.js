@@ -18,7 +18,7 @@ import {
   powerLog10,
   infinityRankOf,
   formatBeyondInfinity
-} from "./state.js?v=8";
+} from "./state.js?v=12";
 import { sound, vibrate } from "./sound.js?v=9";
 import {
   getCanvasSize,
@@ -28,7 +28,7 @@ import {
   spawnLevelUpPopup,
   spawnDamagePopup,
   spawnParticles
-} from "./renderer.js?v=8";
+} from "./renderer.js?v=12";
 import { setReelGrid, triggerReelReverseSpin } from "./reel.js?v=8";
 import { submitScore } from "./ranking.js?v=8";
 import {
@@ -41,7 +41,7 @@ import {
   unlockAchievement,
   updateHUD,
   drawSlumpGraph
-} from "./ui.js?v=10";
+} from "./ui.js?v=12";
 
 // 6種の違和感演出（特化・引き戻し濃厚）
 export function triggerAnomaly() {
@@ -95,6 +95,11 @@ export function startNewRun() {
   game.maxIssenThisRun = 0;
   game.st7Combo = 0;
   game.godCount = 0;
+  game.runWeak = 0;
+  game.runStrong = 0;
+  game.runKakutei = 0;
+  game.runIssen = 0;
+  game.runSeven = 0;
   game.pushTaps = 0;
   game.choiceTriggered = false;
   game.lastJudge = "GOOD";
@@ -146,6 +151,7 @@ export function processNormalGame() {
 
   // 2. 確定役（中段チェリー：×100倍・特化100%）
   if (roll < godR + kakuteiR) {
+    game.runKakutei++;
     if (Math.random() < 0.5) triggerAnomaly();
     sound.playKyuin(2);
     flashLamps(780, true);
@@ -162,6 +168,7 @@ export function processNormalGame() {
 
   // 3. 強レア役（強チェリー / チャンス目：×5倍・特化40%）
   if (roll < godR + kakuteiR + strongR) {
+    game.runStrong++;
     const willSpecial = Math.random() < 0.40;
     const isStrongCherry = Math.random() < 0.55;
     if (willSpecial) {
@@ -189,6 +196,7 @@ export function processNormalGame() {
 
   // 4. 弱レア役（弱チェリー / スイカ：×2倍・特化10%）
   if (roll < godR + kakuteiR + strongR + weakR) {
+    game.runWeak++;
     const willSpecial = Math.random() < 0.10;
     const isSuika = Math.random() < 0.5;
     if (willSpecial && Math.random() < 0.5) triggerAnomaly();
@@ -239,12 +247,14 @@ export function enterSpecialZone() {
   const m = MACHINES[runtime.selectedMachineIdx];
   game.specialCount++;
   if (Math.random() < m.issenShare) {
+    game.runIssen++;
     game.state = STATE.ISSEN;
     game.issenCombo = 0;
     setPushMode("red", "一閃!!", "連打で倍々!!", true);
     showCutin(getCutinText("issen"), "red");
     sound.startBgm("special");
   } else {
+    game.runSeven++;
     game.state = STATE.ST7;
     game.stTimeLeft = 5.0;
     game.st7Combo = 0;
@@ -500,6 +510,23 @@ export function showResultScreen() {
   dom.resIssen.textContent = `${game.maxIssenThisRun}連`;
   dom.resSuper.textContent = `${game.superLoops}ループ`;
   dom.resJudge.textContent = game.lastJudge;
+
+  // 今回の実績確率（小役カウンタから算出）
+  if (dom.resRates) {
+    const G = Math.max(1, game.games);
+    const rate = (n) => n > 0 ? `1/${(G / n).toFixed(1)}` : "―";
+    const rowR = (k, n, cls) => `<div class="flex justify-between"><span>${k}</span><span class="${cls || "text-white"}">${rate(n)}<span class="text-zinc-500 text-[9px]"> (${n}回)</span></span></div>`;
+    const rareTotal = game.runWeak + game.runStrong + game.runKakutei + game.godCount;
+    dom.resRates.innerHTML =
+      rowR("レア役合算", rareTotal, "text-amber-300") +
+      rowR("弱レア役（弱チェリー/スイカ）", game.runWeak) +
+      rowR("強レア役（強チェリー/チャンス目）", game.runStrong) +
+      rowR("確定役（中段チェリー）", game.runKakutei, "text-fuchsia-300") +
+      rowR("GOD（ロングフリーズ）", game.godCount, "text-rainbow") +
+      rowR("一閃RUSH突入", game.runIssen, "text-rose-300") +
+      rowR("7揃いST突入", game.runSeven, "text-yellow-300");
+  }
+  setPushMode("", "完走!!", "おつかれさま!!", false);
 
   // 設定示唆トロフィー（右上）
   dom.resTrophy.classList.add("hidden");

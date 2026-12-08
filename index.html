@@ -149,7 +149,7 @@
       </div>
 
       <!-- リザルト画面オーバーレイ -->
-      <div id="result-overlay" class="hidden absolute inset-0 bg-zinc-950/96 z-40 flex flex-col justify-between p-2.5 overflow-y-auto no-scrollbar">
+      <div id="result-overlay" class="hidden fixed inset-0 bg-zinc-950/98 z-50 flex flex-col justify-between p-3 overflow-y-auto no-scrollbar">
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0 flex-1">
             <div class="text-[9px] font-black text-zinc-400 tracking-wider">到達称号</div>
@@ -178,6 +178,11 @@
             <canvas id="slump-canvas" class="w-full h-full block"></canvas>
             <div class="absolute top-0.5 left-1 text-[8px] font-black text-zinc-500">SLUMP</div>
           </div>
+        </div>
+
+        <div class="mt-1.5">
+          <div class="text-[9px] font-black text-zinc-400 tracking-wider mb-1">今回の実績確率（総消化Gから算出）</div>
+          <div id="res-rates" class="bg-zinc-900/90 border border-zinc-800 rounded-lg p-1.5 text-[10px] font-bold text-zinc-300 space-y-0.5"></div>
         </div>
 
         <div class="flex items-center gap-1.5 mt-1.5">
@@ -339,6 +344,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/main.js?v=11"></script>
+  <script type="module" src="./js/main.js?v=12"></script>
 </body>
 </html>
