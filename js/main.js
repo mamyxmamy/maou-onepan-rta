@@ -1,0 +1,157 @@
+// =========================================================================
+// エントリーポイント：モジュール初期化・アセットプリロード・入力イベント・メインループ
+// =========================================================================
+
+import { STATE, MACHINES } from "./config.js";
+import { game, runtime, initEnemyQueue } from "./state.js";
+import { sound, vibrate } from "./sound.js";
+import { preloadAssets } from "./assets.js";
+import { initRenderer, renderFrame, getCanvasSize, spawnParticles } from "./renderer.js";
+import { initReel, setReelGrid, clearPaylines } from "./reel.js";
+import {
+  dom,
+  initDOM,
+  applyTitleKeyVisual,
+  renderMachinePicker,
+  updateUnreadDot,
+  updateHUD,
+  bindModalAndUtilityEvents
+} from "./ui.js";
+import {
+  startNewRun,
+  stepIssenRush,
+  resolveChoice,
+  executeMaouOnePan,
+  updateGameTick
+} from "./engine.js";
+
+function onPushDown(e) {
+  if (e) e.preventDefault();
+  sound.init();
+  dom.pushBtn.classList.add("pressed");
+  game.pushTaps++;
+
+  if (game.state === STATE.STANDBY) {
+    startNewRun();
+    runtime.isHolding = true;
+    return;
+  }
+  if (game.state === STATE.RESULT && !dom.retryBtn.disabled) {
+    startNewRun();
+    return;
+  }
+  if (game.state === STATE.MAOU_CHARGE) {
+    game.mult *= 1.05;
+    game.shake = 4;
+    sound.playAttack();
+    vibrate([20]);
+    const { cw, ch } = getCanvasSize();
+    spawnParticles(cw * 0.5, ch * 0.44, "#fde047", 6);
+    updateHUD();
+    return;
+  }
+  if (game.state === STATE.MAOU_TIMING) {
+    executeMaouOnePan();
+    return;
+  }
+  if (game.state === STATE.ISSEN) {
+    stepIssenRush();
+    runtime.isHolding = true;
+    return;
+  }
+  if (game.state === STATE.NORMAL || game.state === STATE.ST7) {
+    runtime.isHolding = true;
+    game.spinAccum = 0.15;
+  }
+}
+
+function onPushUp() {
+  dom.pushBtn.classList.remove("pressed");
+  runtime.isHolding = false;
+}
+
+function bindInputEvents() {
+  dom.pushBtn.addEventListener("pointerdown", onPushDown);
+  window.addEventListener("pointerup", onPushUp);
+  window.addEventListener("pointercancel", onPushUp);
+
+  window.addEventListener("keydown", e => {
+    if (e.code === "Space" && !e.repeat) {
+      e.preventDefault();
+      onPushDown();
+    }
+  });
+  window.addEventListener("keyup", e => {
+    if (e.code === "Space") onPushUp();
+  });
+
+  dom.startSeatBtn.addEventListener("click", () => startNewRun());
+  dom.retryBtn.addEventListener("click", () => {
+    if (!dom.retryBtn.disabled) startNewRun();
+  });
+
+  dom.machinePrev.addEventListener("click", () => {
+    runtime.selectedMachineIdx = (runtime.selectedMachineIdx + MACHINES.length - 1) % MACHINES.length;
+    renderMachinePicker();
+  });
+  dom.machineNext.addEventListener("click", () => {
+    runtime.selectedMachineIdx = (runtime.selectedMachineIdx + 1) % MACHINES.length;
+    renderMachinePicker();
+  });
+
+  let touchStartX = 0;
+  dom.machinePicker.addEventListener("touchstart", e => {
+    touchStartX = e.touches[0].clientX;
+  }, { passive: true });
+  dom.machinePicker.addEventListener("touchend", e => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 35) {
+      runtime.selectedMachineIdx = (runtime.selectedMachineIdx + (dx < 0 ? 1 : MACHINES.length - 1)) % MACHINES.length;
+      renderMachinePicker();
+    }
+  }, { passive: true });
+
+  dom.choiceBtns.forEach(btn => {
+    btn.addEventListener("click", () => resolveChoice(Number(btn.dataset.pick)));
+  });
+}
+
+function boot() {
+  try {
+    initDOM();
+    initRenderer();
+    initReel();
+    bindInputEvents();
+    bindModalAndUtilityEvents();
+
+    renderMachinePicker();
+    updateUnreadDot();
+    setReelGrid("BL", "READY...", "text-cyan-300");
+    clearPaylines();
+    initEnemyQueue();
+    updateHUD();
+
+    // 全23種のPNGアセットをプリロードし、完了後に待機KVと初期リール図柄を即反映
+    preloadAssets().then(() => {
+      applyTitleKeyVisual();
+      if (game.state === STATE.STANDBY) {
+        setReelGrid("BL", "READY...", "text-cyan-300");
+        clearPaylines();
+      }
+    });
+
+    let lastTime = performance.now();
+    function mainLoop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      const speedMult = updateGameTick(dt);
+      renderFrame(now, dt, speedMult);
+      requestAnimationFrame(mainLoop);
+    }
+    requestAnimationFrame(mainLoop);
+  } catch (err) {
+    console.error("Init error:", err);
+  }
+}
+
+boot();

@@ -1,0 +1,335 @@
+// =========================================================================
+// Web Audio API 完全合成サウンドエンジン（DynamicsCompressorNode・BGM/SE分離・ダッキング）
+// ＆ Vibration API
+// =========================================================================
+
+import { saveData, runtime } from "./state.js";
+
+const BGM_BASE_GAIN = 0.22;
+const SE_BASE_GAIN = 0.78;
+
+export function vibrate(pattern) {
+  if (!runtime.vibEnabled) return;
+  try {
+    if (navigator.vibrate) navigator.vibrate(pattern);
+  } catch (e) {}
+}
+
+export class SoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.comp = null;
+    this.bgmGain = null;
+    this.seGain = null;
+    this.muted = false;
+    this.bgmTimer = null;
+    this.bgmMode = null;
+    this.bgmStep = 0;
+  }
+
+  init() {
+    try {
+      if (this.ctx) {
+        if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+        return;
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+      this.comp = this.ctx.createDynamicsCompressor();
+      this.comp.threshold.value = -16;
+      this.comp.knee.value = 18;
+      this.comp.ratio.value = 6;
+      this.comp.attack.value = 0.003;
+      this.comp.release.value = 0.12;
+      this.comp.connect(this.ctx.destination);
+
+      this.bgmGain = this.ctx.createGain();
+      this.bgmGain.gain.value = this.muted ? 0 : BGM_BASE_GAIN;
+      this.bgmGain.connect(this.comp);
+
+      this.seGain = this.ctx.createGain();
+      this.seGain.gain.value = this.muted ? 0 : SE_BASE_GAIN;
+      this.seGain.connect(this.comp);
+    } catch (e) {}
+  }
+
+  setMuted(m) {
+    this.muted = m;
+    try {
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      this.bgmGain.gain.cancelScheduledValues(now);
+      this.seGain.gain.cancelScheduledValues(now);
+      this.bgmGain.gain.setValueAtTime(m ? 0 : BGM_BASE_GAIN, now);
+      this.seGain.gain.setValueAtTime(m ? 0 : SE_BASE_GAIN, now);
+    } catch (e) {}
+  }
+
+  // 強SE鳴動時にBGM音量を一瞬下げて復帰させるダッキング処理
+  duckBgm(depth = 0.03, holdSec = 0.24, releaseSec = 0.22) {
+    try {
+      if (!this.ctx || !this.bgmGain || this.muted) return;
+      const now = this.ctx.currentTime;
+      this.bgmGain.gain.cancelScheduledValues(now);
+      this.bgmGain.gain.setValueAtTime(Math.max(0.001, this.bgmGain.gain.value), now);
+      this.bgmGain.gain.linearRampToValueAtTime(depth, now + 0.015);
+      this.bgmGain.gain.setValueAtTime(depth, now + 0.015 + holdSec);
+      this.bgmGain.gain.linearRampToValueAtTime(BGM_BASE_GAIN, now + 0.015 + holdSec + releaseSec);
+    } catch (e) {}
+  }
+
+  silenceBgm(dur = 0.30) {
+    try {
+      if (!this.ctx || !this.bgmGain || this.muted) return;
+      const now = this.ctx.currentTime;
+      this.bgmGain.gain.cancelScheduledValues(now);
+      this.bgmGain.gain.setValueAtTime(0.0001, now);
+      this.bgmGain.gain.setValueAtTime(BGM_BASE_GAIN, now + dur);
+    } catch (e) {}
+  }
+
+  startBgm(mode) {
+    if (this.bgmMode === mode && this.bgmTimer) return;
+    this.stopBgm();
+    this.bgmMode = mode;
+    this.bgmStep = 0;
+    const bpm = mode === "super" ? 182 : mode === "special" ? 166 : 150;
+    const stepMs = (60 / bpm / 2) * 1000;
+    const patterns = {
+      normal: [220, 261.6, 293.7, 329.6, 392, 329.6, 293.7, 261.6],
+      special: [329.6, 392, 440, 523.3, 587.3, 523.3, 440, 392],
+      super: [440, 523.3, 659.3, 784, 880, 784, 659.3, 587.3]
+    };
+    const notes = patterns[mode] || patterns.normal;
+    this.bgmTimer = setInterval(() => {
+      try {
+        if (!this.ctx || this.muted || this.ctx.state !== "running") return;
+        const now = this.ctx.currentTime;
+        const f = notes[this.bgmStep % notes.length];
+
+        // リードシンセ
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = mode === "super" ? "sawtooth" : "triangle";
+        osc.frequency.setValueAtTime(f, now);
+        g.gain.setValueAtTime(0.18, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.connect(g).connect(this.bgmGain);
+        osc.start(now);
+        osc.stop(now + 0.12);
+
+        // ベース（偶数ステップ）
+        if (this.bgmStep % 2 === 0) {
+          const k = this.ctx.createOscillator();
+          const kg = this.ctx.createGain();
+          k.type = "sine";
+          k.frequency.setValueAtTime(132, now);
+          k.frequency.exponentialRampToValueAtTime(42, now + 0.08);
+          kg.gain.setValueAtTime(0.48, now);
+          kg.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          k.connect(kg).connect(this.bgmGain);
+          k.start(now);
+          k.stop(now + 0.1);
+        }
+        this.bgmStep++;
+      } catch (e) {}
+    }, stepMs);
+  }
+
+  stopBgm() {
+    if (this.bgmTimer) {
+      clearInterval(this.bgmTimer);
+      this.bgmTimer = null;
+    }
+    this.bgmMode = null;
+  }
+
+  playAttack() {
+    try {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.exponentialRampToValueAtTime(105, now + 0.032);
+      g.gain.setValueAtTime(0.22, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
+      osc.connect(g).connect(this.seGain);
+      osc.start(now);
+      osc.stop(now + 0.042);
+    } catch (e) {}
+  }
+
+  playLevelUp() {
+    try {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      [587.3, 880, 1174.6].forEach((f, i) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(f, now + i * 0.024);
+        g.gain.setValueAtTime(0.12, now + i * 0.024);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.024 + 0.068);
+        osc.connect(g).connect(this.seGain);
+        osc.start(now + i * 0.024);
+        osc.stop(now + i * 0.024 + 0.075);
+      });
+    } catch (e) {}
+  }
+
+  playRare() {
+    try {
+      if (!this.ctx || this.muted) return;
+      this.duckBgm(0.07, 0.14, 0.18);
+      const now = this.ctx.currentTime;
+      [700, 1050, 1400].forEach((f, i) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(f, now + i * 0.028);
+        g.gain.setValueAtTime(0.24, now + i * 0.028);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.028 + 0.22);
+        osc.connect(g).connect(this.seGain);
+        osc.start(now + i * 0.028);
+        osc.stop(now + i * 0.028 + 0.24);
+      });
+    } catch (e) {}
+  }
+
+  playKyuin(count = 1, styleOverride = null) {
+    try {
+      if (!this.ctx || this.muted) return;
+      const style = styleOverride || saveData.custom.se;
+      const now = this.ctx.currentTime;
+
+      if (style === "siren") {
+        this.duckBgm(0.02, 0.50, 0.25);
+        for (let s = 0; s < 2; s++) {
+          const t = now + s * 0.28;
+          [0, 14].forEach(detune => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(620 + detune, t);
+            osc.frequency.exponentialRampToValueAtTime(1650 + detune, t + 0.14);
+            osc.frequency.exponentialRampToValueAtTime(680 + detune, t + 0.26);
+            g.gain.setValueAtTime(0.24, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.27);
+            osc.connect(g).connect(this.seGain);
+            osc.start(t);
+            osc.stop(t + 0.28);
+          });
+        }
+        return;
+      }
+
+      const times = style === "triple" ? Math.max(3, count) : count;
+      this.duckBgm(0.025, 0.18 + times * 0.14, 0.24);
+      for (let i = 0; i < times; i++) {
+        const t = now + i * 0.16;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(700, t);
+        osc.frequency.exponentialRampToValueAtTime(2650, t + 0.11);
+        g.gain.setValueAtTime(0.48, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+        osc.connect(g).connect(this.seGain);
+        osc.start(t);
+        osc.stop(t + 0.26);
+      }
+    } catch (e) {}
+  }
+
+  playIssen(combo) {
+    try {
+      if (!this.ctx || this.muted) return;
+      this.duckBgm(0.05, 0.08, 0.12);
+      const now = this.ctx.currentTime;
+      const freq = 440 * Math.pow(2, Math.min(combo, 24) / 12);
+      // 半音階上昇シンセ
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = "square";
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.28, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.connect(g).connect(this.seGain);
+      osc.start(now);
+      osc.stop(now + 0.16);
+
+      // 重低音キック
+      const k = this.ctx.createOscillator();
+      const kg = this.ctx.createGain();
+      k.type = "sine";
+      k.frequency.setValueAtTime(165, now);
+      k.frequency.exponentialRampToValueAtTime(38, now + 0.08);
+      kg.gain.setValueAtTime(0.62, now);
+      kg.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      k.connect(kg).connect(this.seGain);
+      k.start(now);
+      k.stop(now + 0.11);
+    } catch (e) {}
+  }
+
+  playPuchun() {
+    try {
+      if (!this.ctx || this.muted) return;
+      this.stopBgm();
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(360, now);
+      osc.frequency.exponentialRampToValueAtTime(28, now + 0.08);
+      g.gain.setValueAtTime(0.88, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.connect(g).connect(this.seGain);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    } catch (e) {}
+  }
+
+  playGodImpact() {
+    try {
+      if (!this.ctx || this.muted) return;
+      this.duckBgm(0.015, 0.65, 0.35);
+      const now = this.ctx.currentTime;
+      [55, 110, 164.8, 220, 329.6].forEach((f, idx) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = idx === 0 ? "sine" : "sawtooth";
+        osc.frequency.setValueAtTime(f, now);
+        g.gain.setValueAtTime(idx === 0 ? 0.68 : 0.2, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.92);
+        osc.connect(g).connect(this.seGain);
+        osc.start(now);
+        osc.stop(now + 0.96);
+      });
+    } catch (e) {}
+  }
+
+  playFanfare() {
+    try {
+      if (!this.ctx || this.muted) return;
+      this.duckBgm(0.08, 0.22, 0.20);
+      const now = this.ctx.currentTime;
+      [523.3, 659.3, 784, 1046.5].forEach((f, i) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(f, now + i * 0.065);
+        g.gain.setValueAtTime(0.3, now + i * 0.065);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.065 + 0.28);
+        osc.connect(g).connect(this.seGain);
+        osc.start(now + i * 0.065);
+        osc.stop(now + i * 0.065 + 0.3);
+      });
+    } catch (e) {}
+  }
+}
+
+export const sound = new SoundEngine();

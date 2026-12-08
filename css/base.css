@@ -1,0 +1,97 @@
+/* レイアウト・筐体フレーム・レスポンシブ（9:16スマホ縦基準） */
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 18%, #1a1235 0%, #05050a 78%);
+  font-family: 'M PLUS 1p', sans-serif;
+  color: #f4f4f5;
+  touch-action: manipulation;
+}
+
+.font-digital { font-family: 'Orbitron', monospace; }
+.font-impact { font-family: 'Black Ops One', 'M PLUS 1p', sans-serif; }
+
+/* スマホ縦9:16基準・PC中央表示のパチスロ筐体 */
+#cabinet {
+  width: 100%;
+  max-width: 430px;
+  height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #08080c;
+  border-left: 2px solid #27272a;
+  border-right: 2px solid #27272a;
+  box-shadow: 0 0 55px rgba(0, 0, 0, 0.95), 0 0 30px rgba(56, 189, 248, 0.16);
+  position: relative;
+}
+
+/* 虹色グラデーションアニメーション */
+@keyframes rainbowShift {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+.text-rainbow {
+  background: linear-gradient(90deg, #ff2a55, #facc15, #34d399, #38bdf8, #c084fc, #ff2a55);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rainbowShift 1.2s linear infinite;
+}
+
+/* 左右告知ランプ（レア役・特化・確定時に点灯） */
+.lamp {
+  width: 32px;
+  height: 22px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #3f3f46 0%, #18181b 75%);
+  border: 2px solid #52525b;
+  transition: transform 0.08s ease-out, box-shadow 0.08s ease-out, background 0.08s ease-out;
+  flex-shrink: 0;
+}
+
+.lamp.glow-red {
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #ff2a55 45%, #881337 100%);
+  border-color: #fda4af;
+  box-shadow: 0 0 18px #ff2a55, 0 0 34px rgba(255, 42, 85, 0.9);
+  transform: scale(1.14);
+}
+
+.lamp.glow-green {
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #10b981 45%, #064e3b 100%);
+  border-color: #6ee7b7;
+  box-shadow: 0 0 18px #10b981, 0 0 34px rgba(16, 185, 129, 0.9);
+  transform: scale(1.14);
+}
+
+.lamp.glow-gold {
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #facc15 45%, #854d0e 100%);
+  border-color: #fef08a;
+  box-shadow: 0 0 18px #facc15, 0 0 34px rgba(250, 204, 21, 0.95);
+  transform: scale(1.14);
+}
+
+.lamp.glow-rainbow {
+  background: linear-gradient(135deg, #ff2a55, #facc15, #34d399, #38bdf8, #c084fc);
+  background-size: 200% 200%;
+  animation: rainbowShift 0.65s linear infinite;
+  border-color: #ffffff;
+  box-shadow: 0 0 20px #ffffff, 0 0 36px rgba(192, 132, 252, 0.95);
+  transform: scale(1.18);
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

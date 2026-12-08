@@ -1,0 +1,36 @@
+/* 液晶HUD・カットイン・3択・リザルト・スランプグラフ・トースト・JUST反転演出 */
+
+/* 帯カットイン */
+@keyframes cutinSlide {
+  0% { transform: translateY(-50%) scaleY(0.12) translateX(-45px); opacity: 0; }
+  18% { transform: translateY(-50%) scaleY(1) translateX(0); opacity: 1; }
+  82% { transform: translateY(-50%) scaleY(1) translateX(0); opacity: 1; }
+  100% { transform: translateY(-50%) scaleY(0.18) translateX(45px); opacity: 0; }
+}
+
+.cutin-anim {
+  animation: cutinSlide 0.86s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+/* 実績解除トースト */
+@keyframes toastDrop {
+  0% { transform: translate(-50%, -125%); opacity: 0; }
+  14% { transform: translate(-50%, 0); opacity: 1; }
+  86% { transform: translate(-50%, 0); opacity: 1; }
+  100% { transform: translate(-50%, -125%); opacity: 0; }
+}
+
+.toast-anim {
+  animation: toastDrop 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+/* 待機画面背景（Phase 2 kv_title.png 適用時） */
+#title-overlay.has-kv-bg {
+  background-size: cover;
+  background-position: center;
+}
+
+/* 魔王ワンパン JUST（×50）0.4秒モノクロ反転演出（Canvasのみ適用・UI非破壊） */
+#battle-canvas.just-invert {
+  filter: grayscale(1) invert(1) contrast(1.45) brightness(1.08);
+}

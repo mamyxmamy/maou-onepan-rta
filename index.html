@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>魔王ワンパンRTA | 30秒超圧縮パチスロRPG</title>
+  <meta name="description" content="30秒完結・超高速インフレのパチスロRPG『魔王ワンパンRTA』。3機種台選び・一閃0G連・7揃いST・裏神覚醒RUSHで魔王を無量大数ダメージでワンパンせよ！" />
+  <meta name="theme-color" content="#08080c" />
+  <meta property="og:title" content="魔王ワンパンRTA | 30秒超圧縮パチスロRPG" />
+  <meta property="og:description" content="思考停止で気持ちいい爆走爽快感 × スマスロの上乗せ・特化・ツラヌキ脳汁。30秒で魔王をワンパンせよ！" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="./assets/kv_title.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="魔王ワンパンRTA" />
+  <meta name="twitter:description" content="30秒完結・超高速インフレパチスロRPG。目指せ無量大数ワンパン！" />
+  <meta name="twitter:image" content="./assets/kv_title.png" />
+  <link rel="icon" type="image/png" href="./assets/sym_red7.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=M+PLUS+1p:wght@700;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/lcd.css" />
+  <link rel="stylesheet" href="./css/reel.css" />
+</head>
+<body>
+  <div id="cabinet">
+    <!-- 実績解除トースト -->
+    <div id="ach-toast" class="hidden fixed top-3 left-1/2 z-[100] w-[90%] max-w-[390px] px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-950/95 via-zinc-900/95 to-amber-950/95 border-2 border-amber-400 shadow-[0_0_24px_rgba(250,204,21,0.8)] flex items-center gap-2.5 pointer-events-none">
+      <div class="text-xl">🏆</div>
+      <div class="min-w-0 flex-1">
+        <div class="text-[10px] font-black text-amber-300 tracking-wider">実績解除!!</div>
+        <div id="ach-toast-title" class="text-xs font-black text-white truncate">初ワンパン</div>
+      </div>
+    </div>
+
+    <!-- ① 最上部ヘッダー (10%)：左右告知ランプ・タイマー・状態・現在Lv・総倍率 -->
+    <header class="h-[10%] min-h-[58px] px-2.5 py-1 bg-gradient-to-b from-zinc-900 to-zinc-950 border-b-2 border-zinc-800 flex items-center justify-between gap-2 relative z-20 shrink-0">
+      <div id="lamp-left" class="lamp" aria-label="左告知ランプ"></div>
+
+      <div class="flex-1 flex items-center justify-between gap-1.5 min-w-0">
+        <!-- 左側：状態＋残り時間 -->
+        <div class="flex flex-col items-start min-w-0">
+          <div class="flex items-center gap-1">
+            <span id="state-badge" class="px-1.5 py-0.5 rounded text-[9px] font-black bg-cyan-950 text-cyan-300 border border-cyan-500/60 tracking-wider leading-none">通常AT</span>
+            <span id="header-lv-badge" class="text-[10px] font-black text-amber-300 leading-none truncate max-w-[82px]">Lv.1</span>
+          </div>
+          <div id="timer-display" class="font-digital text-2xl font-black leading-none tracking-wider text-cyan-300 mt-0.5">30.00</div>
+        </div>
+
+        <!-- 右側：総倍率バッジ -->
+        <div class="flex flex-col items-end min-w-0">
+          <span class="text-[9px] font-black text-zinc-400 tracking-wider leading-none">総倍率</span>
+          <div id="mult-display" class="px-1.5 py-0.5 mt-0.5 rounded-md bg-zinc-900 border border-amber-500/40 text-xs font-black text-amber-300 leading-tight truncate max-w-[122px]">×1</div>
+        </div>
+      </div>
+
+      <div id="lamp-right" class="lamp" aria-label="右告知ランプ"></div>
+    </header>
+
+    <!-- ② メイン液晶 (44%)：擬似3DハイスピードCanvas＋オーバーレイ群 -->
+    <main id="lcd-container" class="h-[44%] w-full relative bg-black overflow-hidden border-b-2 border-zinc-800 shrink-0">
+      <canvas id="battle-canvas" class="block w-full h-full"></canvas>
+
+      <!-- 液晶上部：機種名＆攻撃力ミニHUD -->
+      <div class="absolute top-1.5 left-2 right-2 flex items-center justify-between pointer-events-none z-10">
+        <div class="px-2 py-0.5 rounded-full bg-black/75 border border-zinc-700/80 text-[10px] font-black text-cyan-200">
+          勇者 <span id="lv-display" class="text-amber-300">Lv.1</span>
+        </div>
+        <div id="machine-hud-badge" class="px-2 py-0.5 rounded-full bg-black/75 border border-zinc-700/80 text-[10px] font-black text-zinc-300">
+          王道・勇者ver
+        </div>
+      </div>
+
+      <!-- 7揃いST専用 ネオンHUD -->
+      <div id="st7-hud" class="hidden absolute top-8 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/88 border-2 border-amber-400 shadow-[0_0_18px_rgba(250,204,21,0.85)] pointer-events-none z-20 text-center whitespace-nowrap">
+        <div id="st7-rate-text" class="text-[10px] font-black text-amber-300 tracking-wider leading-none">7揃い 1/15 (継続率90%)</div>
+        <div id="st7-combo-text" class="text-xs font-black text-rainbow leading-tight mt-0.5">ST 0連 / NEXT 赤7: ×15</div>
+      </div>
+
+      <!-- 一閃RUSH専用 HUD -->
+      <div id="issen-hud" class="hidden absolute top-8 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-rose-950/92 border-2 border-rose-400 shadow-[0_0_20px_rgba(244,63,94,0.85)] pointer-events-none z-20 text-center whitespace-nowrap">
+        <div class="text-[10px] font-black text-rose-200 tracking-wider leading-none">斬撃0G連 一閃RUSH!!</div>
+        <div id="issen-combo-text" class="text-xs font-black text-amber-300 leading-tight mt-0.5">0連 (PUSH連打で倍々!!)</div>
+      </div>
+
+      <!-- 帯カットイン -->
+      <div id="cutin-band" class="hidden absolute left-0 right-0 top-1/2 -translate-y-1/2 py-2 px-3 text-center z-30 pointer-events-none border-y-2 border-white/85 shadow-[0_0_26px_rgba(0,0,0,0.92)]">
+        <div id="cutin-text" class="text-lg font-black tracking-wider text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]"></div>
+      </div>
+
+      <!-- 突発3択チャレンジ オーバーレイ -->
+      <div id="choice-overlay" class="hidden absolute inset-0 bg-black/82 z-30 flex flex-col items-center justify-center p-3 text-center backdrop-blur-[2px]">
+        <div class="text-xs font-black text-amber-300 tracking-widest mb-1">突発3択チャレンジ!!</div>
+        <div class="text-base font-black text-white mb-4">魂の3択を射抜け!!</div>
+        <div class="grid grid-cols-3 gap-2.5 w-full max-w-[300px]">
+          <button data-pick="0" class="choice-btn relative py-3 rounded-xl bg-gradient-to-b from-cyan-600 to-cyan-900 border-2 border-cyan-300 text-white font-black text-sm shadow-lg active:scale-95">
+            <span class="choice-nav hidden absolute -top-5 left-1/2 -translate-x-1/2 text-[10px] font-black text-rainbow whitespace-nowrap">▼ ココを押せ!!</span>
+            左
+          </button>
+          <button data-pick="1" class="choice-btn relative py-3 rounded-xl bg-gradient-to-b from-amber-500 to-amber-800 border-2 border-amber-200 text-white font-black text-sm shadow-lg active:scale-95">
+            <span class="choice-nav hidden absolute -top-5 left-1/2 -translate-x-1/2 text-[10px] font-black text-rainbow whitespace-nowrap">▼ ココを押せ!!</span>
+            中
+          </button>
+          <button data-pick="2" class="choice-btn relative py-3 rounded-xl bg-gradient-to-b from-rose-600 to-rose-900 border-2 border-rose-300 text-white font-black text-sm shadow-lg active:scale-95">
+            <span class="choice-nav hidden absolute -top-5 left-1/2 -translate-x-1/2 text-[10px] font-black text-rainbow whitespace-nowrap">▼ ココを押せ!!</span>
+            右
+          </button>
+        </div>
+        <div class="text-[11px] text-zinc-300 mt-3 font-bold">正解で <span class="text-amber-300">×100倍!!</span>（不正解でも×2倍）</div>
+      </div>
+
+      <!-- 魔王戦プロンプト -->
+      <div id="maou-prompt" class="hidden absolute bottom-2 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-rose-950/92 border border-rose-400 text-xs font-black text-white shadow-lg pointer-events-none z-20 whitespace-nowrap animate-pulse">
+        連打でパワーチャージ!!
+      </div>
+
+      <!-- プチュン（ブラックアウト）オーバーレイ -->
+      <div id="blackout-overlay" class="hidden absolute inset-0 bg-black z-50 flex flex-col items-center justify-center p-4 text-center">
+        <div id="blackout-line" class="hidden w-full h-1 bg-white shadow-[0_0_26px_#ffffff]"></div>
+        <div id="blackout-text" class="hidden text-3xl font-black text-rainbow tracking-widest drop-shadow-[0_0_20px_rgba(255,255,255,0.85)]">GOD 覚醒</div>
+        <div id="blackout-sub" class="hidden text-xs font-black text-amber-300 mt-2">攻撃力×7777倍 ＋ 上位AT確定</div>
+      </div>
+
+      <!-- 待機（タイトル＆3機種台選び）オーバーレイ -->
+      <div id="title-overlay" class="absolute inset-0 bg-gradient-to-b from-zinc-950/90 via-black/85 to-zinc-950/92 z-40 flex flex-col items-center justify-between p-3 text-center">
+        <div>
+          <div class="text-[10px] font-black tracking-[0.22em] text-cyan-400">30秒超圧縮パチスロRPG</div>
+          <h1 class="text-2xl font-black text-rainbow tracking-tight leading-tight mt-0.5">魔王ワンパンRTA</h1>
+        </div>
+
+        <!-- 3機種台選びカード（左右ボタン＆スワイプ対応） -->
+        <div id="machine-picker" class="w-full max-w-[344px] bg-zinc-900/92 border border-zinc-700 rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <button id="machine-prev" class="w-8 h-10 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-zinc-200 font-black text-base flex items-center justify-center active:scale-95 shrink-0">◀</button>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-center gap-1.5">
+              <span id="machine-tag" class="px-1.5 py-0.5 rounded text-[9px] font-black bg-cyan-900 text-cyan-200">バランス型</span>
+              <span id="machine-name" class="text-sm font-black text-white truncate">王道・勇者ver</span>
+            </div>
+            <p id="machine-desc" class="text-[10px] text-zinc-300 mt-1 leading-snug">レア役1/18・一閃80%・7揃いSTの王道スペック</p>
+            <div id="machine-dots" class="flex items-center justify-center gap-1.5 mt-1.5"></div>
+          </div>
+          <button id="machine-next" class="w-8 h-10 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-zinc-200 font-black text-base flex items-center justify-center active:scale-95 shrink-0">▶</button>
+        </div>
+
+        <button id="start-seat-btn" class="w-full max-w-[290px] py-2 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-500 border-2 border-cyan-200 text-white font-black text-xs tracking-wider shadow-[0_0_20px_rgba(56,189,248,0.6)] active:scale-95">
+          ▶ 着席スタート（PUSH / SPACE）
+        </button>
+      </div>
+
+      <!-- リザルト画面オーバーレイ -->
+      <div id="result-overlay" class="hidden absolute inset-0 bg-zinc-950/96 z-40 flex flex-col justify-between p-2.5 overflow-y-auto no-scrollbar">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="text-[9px] font-black text-zinc-400 tracking-wider">到達称号</div>
+            <div id="res-title" class="text-sm font-black text-amber-300 leading-tight truncate">魔王城を更地にした</div>
+            <div id="res-quote" class="text-[10px] text-zinc-400 truncate mt-0.5">「あ、俺のマイホームが……」</div>
+          </div>
+          <div id="res-trophy" class="hidden px-2 py-1 rounded-lg border text-[10px] font-black shrink-0">🏆 虹</div>
+        </div>
+
+        <div class="my-1 py-1.5 px-2 rounded-xl bg-black/85 border border-zinc-800 text-center">
+          <div class="flex items-center justify-center gap-1.5">
+            <span class="text-[9px] font-black text-zinc-400">FINAL ONE-PAN DAMAGE</span>
+            <span id="res-new-record" class="hidden px-1.5 py-0.5 rounded bg-rose-600 text-[8px] font-black text-white animate-pulse">NEW RECORD!!</span>
+          </div>
+          <div id="res-damage" class="text-xl font-black text-rainbow tracking-tight leading-tight mt-0.5 break-all">0</div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 items-center">
+          <div class="bg-zinc-900/90 border border-zinc-800 rounded-lg p-1.5 text-[10px] space-y-0.5 font-bold text-zinc-300">
+            <div class="flex justify-between"><span>総消化G</span><span id="res-games" class="text-white">200G</span></div>
+            <div class="flex justify-between"><span>最大一閃</span><span id="res-issen" class="text-amber-300">0連</span></div>
+            <div class="flex justify-between"><span>上位AT</span><span id="res-super" class="text-fuchsia-300">0ループ</span></div>
+            <div class="flex justify-between"><span>ラスト判定</span><span id="res-judge" class="text-cyan-300">GOOD</span></div>
+          </div>
+          <div class="bg-black border border-zinc-800 rounded-lg p-1 h-[74px] relative">
+            <canvas id="slump-canvas" class="w-full h-full block"></canvas>
+            <div class="absolute top-0.5 left-1 text-[8px] font-black text-zinc-500">SLUMP</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 mt-1.5">
+          <button id="retry-btn" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-amber-500 border border-rose-300 text-white font-black text-xs shadow-lg active:scale-95 disabled:opacity-45">
+            もう1回（SPACE）
+          </button>
+          <button id="res-rank-btn" class="px-2.5 py-2 rounded-xl bg-amber-900/80 border border-amber-400/80 text-amber-100 font-black text-xs active:scale-95">
+            👑 順位
+          </button>
+          <button id="share-btn" class="px-2.5 py-2 rounded-xl bg-zinc-900 border border-zinc-600 text-white font-black text-xs active:scale-95">
+            𝕏
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ③ 3×3コマ本格スロットリール＆有効5ライン (24%) -->
+    <section class="h-[24%] min-h-[124px] px-2.5 py-1.5 bg-zinc-950 border-b-2 border-zinc-800 flex flex-col justify-between shrink-0">
+      <div class="reel-window flex-1 rounded-xl grid grid-cols-3 divide-x divide-zinc-700/80">
+        <div id="reel-window-flash"></div>
+        <!-- 有効5ライン SVG（通常時は完全非表示 opacity: 0） -->
+        <svg id="paylines-svg" viewBox="0 0 300 120" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="pl-rainbow" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ff2a55"/>
+              <stop offset="25%" stop-color="#facc15"/>
+              <stop offset="50%" stop-color="#34d399"/>
+              <stop offset="75%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#c084fc"/>
+            </linearGradient>
+          </defs>
+          <line id="line-top" class="payline" x1="8" y1="20" x2="292" y2="20" stroke="#facc15" />
+          <line id="line-mid" class="payline" x1="8" y1="60" x2="292" y2="60" stroke="#facc15" />
+          <line id="line-bot" class="payline" x1="8" y1="100" x2="292" y2="100" stroke="#facc15" />
+          <line id="line-diag-down" class="payline" x1="12" y1="16" x2="288" y2="104" stroke="#facc15" />
+          <line id="line-diag-up" class="payline" x1="12" y1="104" x2="288" y2="16" stroke="#facc15" />
+        </svg>
+
+        <div id="reel-col-0" class="reel-col">
+          <div id="reel-0-0" class="reel-cell"></div>
+          <div id="reel-0-1" class="reel-cell"></div>
+          <div id="reel-0-2" class="reel-cell"></div>
+        </div>
+        <div id="reel-col-1" class="reel-col">
+          <div id="reel-1-0" class="reel-cell"></div>
+          <div id="reel-1-1" class="reel-cell"></div>
+          <div id="reel-1-2" class="reel-cell"></div>
+        </div>
+        <div id="reel-col-2" class="reel-col">
+          <div id="reel-2-0" class="reel-cell"></div>
+          <div id="reel-2-1" class="reel-cell"></div>
+          <div id="reel-2-2" class="reel-cell"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-[10px] font-black leading-none mt-1 px-0.5">
+        <span id="reel-role-text" class="text-cyan-300 tracking-wider truncate">READY...</span>
+        <span id="combo-text" class="text-zinc-400 shrink-0 ml-2">0G</span>
+      </div>
+    </section>
+
+    <!-- ④ 最下部操作パネル (22%) -->
+    <footer class="h-[22%] min-h-[108px] px-3 py-2 bg-gradient-to-b from-zinc-900 via-zinc-950 to-black flex items-center justify-between gap-2 shrink-0">
+      <!-- 左側：振動ON/OFF ＆ 台選びへ戻る -->
+      <div class="flex flex-col gap-1.5 w-[80px]">
+        <button id="vib-toggle" class="py-1.5 px-2 rounded-lg bg-zinc-800 border border-cyan-500/60 text-[10px] font-black text-cyan-200 active:scale-95">
+          📳 振動ON
+        </button>
+        <button id="back-seat-btn" class="py-1.5 px-2 rounded-lg bg-zinc-900 border border-zinc-700 text-[10px] font-black text-zinc-400 active:scale-95">
+          ◀ 台選び
+        </button>
+      </div>
+
+      <!-- 中央：極太PUSHボタン -->
+      <button id="push-btn" class="push-btn w-[118px] h-[82px] flex flex-col items-center justify-center text-white shrink-0">
+        <span id="push-label" class="font-impact text-xl tracking-wider leading-none drop-shadow-[0_2px_3px_rgba(0,0,0,0.85)]">PUSH</span>
+        <span id="push-sub" class="text-[9px] font-black text-white/90 mt-1 leading-none">長押しオート</span>
+      </button>
+
+      <!-- 右側：音量ON/OFF ＆ 実績・カスタム・順位 -->
+      <div class="flex flex-col gap-1.5 w-[80px]">
+        <button id="mute-toggle" class="py-1.5 px-2 rounded-lg bg-zinc-800 border border-zinc-600 text-[10px] font-black text-zinc-200 active:scale-95">
+          🔊 音ON
+        </button>
+        <button id="modal-open-btn" class="relative py-1.5 px-1.5 rounded-lg bg-gradient-to-b from-amber-700/85 to-amber-950 border border-amber-400/80 text-[10px] font-black text-amber-100 leading-tight active:scale-95">
+          <span id="unread-dot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-rose-500 border border-white animate-pulse"></span>
+          🏆 実績<br>順位・設定
+        </button>
+      </div>
+    </footer>
+
+    <!-- 実績・カスタム・戦績・ランキング モーダル -->
+    <div id="custom-modal" class="hidden absolute inset-0 bg-black/92 z-[70] flex flex-col p-3 backdrop-blur-sm">
+      <div class="flex items-center justify-between pb-2 border-b border-zinc-800">
+        <div class="text-sm font-black text-amber-300">🏆 実績 &amp; ランキング &amp; カスタム</div>
+        <button id="modal-close-btn" class="px-2.5 py-1 rounded-lg bg-zinc-800 border border-zinc-600 text-xs font-black text-white active:scale-95">閉じる</button>
+      </div>
+
+      <div class="grid grid-cols-4 gap-1 my-2">
+        <button data-tab="ach" class="modal-tab py-1.5 rounded-lg bg-amber-600 text-white text-[11px] font-black">実績</button>
+        <button data-tab="ranking" class="modal-tab py-1.5 rounded-lg bg-zinc-800 text-zinc-300 text-[11px] font-black">👑 順位</button>
+        <button data-tab="custom" class="modal-tab py-1.5 rounded-lg bg-zinc-800 text-zinc-300 text-[11px] font-black">カスタム</button>
+        <button data-tab="stats" class="modal-tab py-1.5 rounded-lg bg-zinc-800 text-zinc-300 text-[11px] font-black">戦績</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto no-scrollbar space-y-2 pb-2">
+        <div id="tab-ach" class="space-y-1.5"></div>
+
+        <div id="tab-ranking" class="hidden space-y-2 text-xs">
+          <div class="p-2 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-between gap-2">
+            <input id="player-name-input" type="text" maxlength="12" placeholder="プレイヤー名（最大12文字）" class="flex-1 min-w-0 px-2 py-1 rounded-lg bg-black border border-zinc-700 text-xs font-bold text-white focus:outline-none focus:border-cyan-400" />
+            <span id="ranking-mode-badge" class="px-2 py-0.5 rounded-full text-[9px] font-black bg-zinc-800 text-cyan-300 border border-cyan-500/50 shrink-0">LOCAL</span>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1">
+            <button data-rfilter="all" class="rank-filter-btn py-1 rounded-lg bg-cyan-700 text-white text-[10px] font-black">総合</button>
+            <button data-rfilter="hero" class="rank-filter-btn py-1 rounded-lg bg-zinc-800 text-zinc-300 text-[10px] font-black">王道</button>
+            <button data-rfilter="shura" class="rank-filter-btn py-1 rounded-lg bg-zinc-800 text-zinc-300 text-[10px] font-black">修羅</button>
+            <button data-rfilter="god" class="rank-filter-btn py-1 rounded-lg bg-zinc-800 text-zinc-300 text-[10px] font-black">虚無</button>
+          </div>
+
+          <div id="ranking-list" class="space-y-1.5"></div>
+        </div>
+
+        <div id="tab-custom" class="hidden space-y-3 text-xs">
+          <div class="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-black text-amber-300">告知ランプ色（4種）</span>
+              <button id="test-lamp-btn" class="px-2 py-0.5 rounded bg-amber-700 text-[10px] font-black text-white active:scale-95">▶ テスト発光</button>
+            </div>
+            <div id="custom-lamp-list" class="grid grid-cols-2 gap-1.5"></div>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-black text-cyan-300">確定音（3種）</span>
+              <button id="test-se-btn" class="px-2 py-0.5 rounded bg-cyan-700 text-[10px] font-black text-white active:scale-95">▶ テスト再生</button>
+            </div>
+            <div id="custom-se-list" class="grid grid-cols-1 gap-1.5"></div>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800">
+            <div class="font-black text-fuchsia-300 mb-1.5">カットイン文言（3種）</div>
+            <div id="custom-cutin-list" class="grid grid-cols-1 gap-1.5"></div>
+          </div>
+        </div>
+
+        <div id="tab-stats" class="hidden space-y-2.5 text-xs">
+          <div id="stats-grid" class="p-3 rounded-xl bg-zinc-900 border border-zinc-800 space-y-1.5 font-bold"></div>
+          <div class="p-3 rounded-xl bg-rose-950/40 border border-rose-900/70 text-center">
+            <div class="text-[10px] text-rose-300 mb-2">※2回タップするとローカル保存データを初期化します</div>
+            <button id="reset-data-btn" class="px-4 py-1.5 rounded-lg bg-rose-800 border border-rose-500 text-white font-black text-xs active:scale-95">データを初期化する</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
