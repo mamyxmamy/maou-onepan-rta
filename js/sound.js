@@ -3,7 +3,7 @@
 // ＆ Vibration API
 // =========================================================================
 
-import { saveData, runtime } from "./state.js?v=17";
+import { saveData, runtime } from "./state.js?v=18";
 
 const BGM_BASE_GAIN = 0.22;
 const SE_BASE_GAIN = 0.78;
@@ -269,19 +269,46 @@ export class SoundEngine {
       }
 
       const times = style === "triple" ? Math.max(3, count) : count;
-      this.duckBgm(0.025, 0.18 + times * 0.14, 0.24);
+      this.duckBgm(0.025, 0.18 + times * 0.14 + (times >= 2 ? 0.85 : 0), 0.24);
+      let cursor = now;
       for (let i = 0; i < times; i++) {
-        const t = now + i * 0.16;
+        const t = cursor;
+        cursor += 0.17 * Math.pow(0.8, i);
         const osc = this.ctx.createOscillator();
         const g = this.ctx.createGain();
         osc.type = "triangle";
-        osc.frequency.setValueAtTime(700, t);
-        osc.frequency.exponentialRampToValueAtTime(2650, t + 0.11);
+        osc.frequency.setValueAtTime(700 + i * 260, t);
+        osc.frequency.exponentialRampToValueAtTime(2650 + i * 300, t + 0.11);
         g.gain.setValueAtTime(0.48, t);
         g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
         osc.connect(g).connect(this.seGain);
         osc.start(t);
         osc.stop(t + 0.26);
+      }
+      // 2連以上は最後に長い「キュイーーーン!!」で締める
+      if (times >= 2) {
+        const t = cursor + 0.02;
+        [0, 9].forEach(detune => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          const lfo = this.ctx.createOscillator();
+          const lfoGain = this.ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(980 + detune, t);
+          osc.frequency.exponentialRampToValueAtTime(3550 + detune, t + 0.52);
+          lfo.frequency.setValueAtTime(26, t);
+          lfoGain.gain.setValueAtTime(90, t);
+          lfo.connect(lfoGain).connect(osc.frequency);
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.exponentialRampToValueAtTime(0.30, t + 0.14);
+          g.gain.setValueAtTime(0.30, t + 0.52);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.92);
+          osc.connect(g).connect(this.seGain);
+          osc.start(t);
+          lfo.start(t);
+          osc.stop(t + 0.95);
+          lfo.stop(t + 0.95);
+        });
       }
     } catch (e) {}
   }
@@ -350,6 +377,54 @@ export class SoundEngine {
         osc.connect(g).connect(this.seGain);
         osc.start(now);
         osc.stop(now + 0.96);
+      });
+    } catch (e) {}
+  }
+
+  playKakutei() {
+    try {
+      if (!this.ctx || this.muted) return;
+      this.duckBgm(0.02, 1.05, 0.35);
+      const now = this.ctx.currentTime;
+      // パ・パ・パと3連スタッブ
+      [523.25, 659.25, 783.99].forEach((f, i) => {
+        const t = now + i * 0.095;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.22, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.085);
+        osc.connect(g).connect(this.seGain);
+        osc.start(t);
+        osc.stop(t + 0.09);
+      });
+      // パーン!! とコード全開
+      const chordT = now + 0.30;
+      [261.63, 329.63, 392.0, 523.25, 659.25, 783.99].forEach((f, idx) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = idx < 3 ? "sawtooth" : "square";
+        osc.frequency.setValueAtTime(f, chordT);
+        g.gain.setValueAtTime(0.001, chordT);
+        g.gain.exponentialRampToValueAtTime(idx < 3 ? 0.16 : 0.11, chordT + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.001, chordT + 0.78);
+        osc.connect(g).connect(this.seGain);
+        osc.start(chordT);
+        osc.stop(chordT + 0.8);
+      });
+      // キラキラ高音アルペジオ
+      [1046.5, 1318.5, 1568.0, 2093.0].forEach((f, i) => {
+        const t = chordT + 0.04 + i * 0.07;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.16, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+        osc.connect(g).connect(this.seGain);
+        osc.start(t);
+        osc.stop(t + 0.32);
       });
     } catch (e) {}
   }

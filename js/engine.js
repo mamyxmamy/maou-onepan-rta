@@ -18,7 +18,7 @@ import {
   powerLog10,
   infinityRankOf,
   formatBeyondInfinity
-} from "./state.js?v=17";
+} from "./state.js?v=18";
 import { sound, vibrate } from "./sound.js?v=9";
 import {
   getCanvasSize,
@@ -28,7 +28,7 @@ import {
   spawnLevelUpPopup,
   spawnDamagePopup,
   spawnParticles
-} from "./renderer.js?v=17";
+} from "./renderer.js?v=18";
 import { setReelGrid, triggerReelReverseSpin } from "./reel.js?v=8";
 import { submitScore } from "./ranking.js?v=8";
 import {
@@ -40,7 +40,7 @@ import {
   flashPushAnomalyLabel,
   unlockAchievement,
   updateHUD,
-  drawSlumpGraph, showSuperIntro } from "./ui.js?v=17";
+  drawSlumpGraph, showSuperIntro } from "./ui.js?v=18";
 
 // 6種の違和感演出（特化・引き戻し濃厚）
 export function triggerAnomaly() {
@@ -152,7 +152,7 @@ export function processNormalGame() {
   if (roll < godR + kakuteiR) {
     game.runKakutei++;
     if (Math.random() < 0.5) triggerAnomaly();
-    sound.playKyuin(2);
+    sound.playKakutei();
     flashLamps(780, true);
     vibrate([80, 40, 200]);
     const gain = 100 * multBoost;
@@ -396,6 +396,7 @@ export function triggerGodFreeze() {
   setTimeout(() => dom.blackoutLine.classList.remove("hidden"), 900);
   setTimeout(() => {
     sound.playGodImpact();
+    sound.playKakutei();
     vibrate([400]);
     dom.blackoutLine.classList.add("hidden");
     dom.blackoutText.textContent = "GOD 覚醒";
@@ -609,6 +610,7 @@ export function triggerComebackUpperAT() {
 
   setTimeout(() => {
     sound.playGodImpact();
+    sound.playKakutei();
     vibrate([400]);
     dom.blackoutText.textContent = "まだ終わらねぇ!!";
     dom.blackoutSub.textContent = "裏・神覚醒RUSH 突入 (15.00秒固定)";
