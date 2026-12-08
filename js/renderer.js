@@ -4,7 +4,7 @@
 // =========================================================================
 
 import { STATE, ENEMY_KEYS } from "./config.js?v=8";
-import { game, initEnemyQueue, formatJPNumber } from "./state.js?v=16";
+import { game, initEnemyQueue, formatJPNumber } from "./state.js?v=17";
 import { HERO_SPRITES, ENEMY_SPRITES, SPRITE_MAOU } from "./sprites.js?v=8";
 import { getAssetImage } from "./assets.js?v=8";
 
@@ -243,34 +243,15 @@ function drawBackHeroAndWeapon(now, speedMult) {
     }
   }
 
-  // 新キャラデザ: 魔王城側（右）を向いた横向きスプライト2枚で常時剣ブンブン
-  const side1 = getAssetImage("hero_side1");
-  const side2 = getAssetImage("hero_side2");
-  if (side1 && side2) {
-    const interval = game.isSuperAT ? 165 : 250;
-    let strike;
-    if (game.swingProgress > 0) strike = game.swingProgress < 0.55;
-    else strike = (now % (interval * 2)) >= interval;
-    const img = strike ? side2 : side1;
-    const drawH = 126 * scale;
-    const feetY = hy + 39 * scale;
-    ctx2d.save();
-    ctx2d.imageSmoothingEnabled = true;
-    ctx2d.drawImage(img, hx - drawH * 0.46, feetY - drawH * (600 / 640), drawH, drawH);
-    ctx2d.restore();
-    return;
-  }
-
   const heroPng = getAssetImage(dashFrame === 0 ? "hero_back_run1" : "hero_back_run2");
   const sprite = heroPng || HERO_SPRITES[tier][dashFrame];
   const sw = heroPng ? 78 : sprite.width;
   const sh = heroPng ? 78 : sprite.height;
 
-  // 魔王城側（右）を向くよう左右反転して描画
+  // 完全な後ろ姿で描画（反転なし）
   ctx2d.imageSmoothingEnabled = Boolean(heroPng);
   ctx2d.save();
   ctx2d.translate(hx, hy);
-  ctx2d.scale(-1, 1);
   ctx2d.drawImage(
     sprite,
     -(sw * scale) / 2,
