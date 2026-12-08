@@ -248,21 +248,37 @@ function drawBackHeroAndWeapon(now, speedMult) {
   const sw = heroPng ? 78 : sprite.width;
   const sh = heroPng ? 78 : sprite.height;
 
+  // 魔王城側（右）を向くよう左右反転して描画
   ctx2d.imageSmoothingEnabled = Boolean(heroPng);
+  ctx2d.save();
+  ctx2d.translate(hx, hy);
+  ctx2d.scale(-1, 1);
   ctx2d.drawImage(
     sprite,
-    hx - (sw * scale) / 2,
-    hy - (sh * scale) / 2,
+    -(sw * scale) / 2,
+    -(sh * scale) / 2,
     sw * scale,
     sh * scale
   );
+  ctx2d.restore();
 
+  // 剣は常時左右にブンブン振る（攻撃時は従来の大振り優先）
   const startA = game.swingDir > 0 ? -2.25 : 0.65;
   const endA = game.swingDir > 0 ? 0.65 : -2.25;
   const t = 1 - game.swingProgress;
-  const ang = game.swingProgress > 0
-    ? startA + (endA - startA) * t
-    : -0.9 + Math.sin(now * 0.011) * 0.16;
+  let ang;
+  if (game.swingProgress > 0) {
+    ang = startA + (endA - startA) * t;
+  } else {
+    const interval = game.isSuperAT ? 165 : 250;
+    const phase = now % (interval * 2);
+    const dir = phase < interval ? 1 : -1;
+    const p = (phase % interval) / interval;
+    const eased = 1 - Math.pow(1 - p, 2);
+    const s = dir > 0 ? -2.25 : 0.65;
+    const e = dir > 0 ? 0.65 : -2.25;
+    ang = s + (e - s) * eased;
+  }
 
   const weaponKey = tier === 3 ? "weapon_lv3_rainbow" : tier === 2 ? "weapon_lv2_gold" : "weapon_lv1_iron";
   const weaponPng = getAssetImage(weaponKey);
