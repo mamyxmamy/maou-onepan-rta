@@ -4,7 +4,7 @@
 // =========================================================================
 
 import { STATE, ENEMY_KEYS } from "./config.js?v=8";
-import { game, initEnemyQueue, formatJPNumber } from "./state.js?v=22";
+import { game, initEnemyQueue, formatJPNumber } from "./state.js?v=23";
 import { HERO_SPRITES, ENEMY_SPRITES, SPRITE_MAOU } from "./sprites.js?v=8";
 import { getAssetImage } from "./assets.js?v=8";
 

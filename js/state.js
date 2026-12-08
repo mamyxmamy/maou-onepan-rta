@@ -67,6 +67,16 @@ export function formatBeyondInfinity(log10val) {
   return `${head}!!`;
 }
 
+export function beyondInfinityParts(log10val) {
+  const r = infinityRankOf(log10val);
+  if (r <= 0) return null;
+  const head = r > 1 ? `Infinity^${r}` : "Infinity";
+  const base = FLOAT_LOG10_MAX + (r - 1) * MULT_TIER_EXP;
+  const frac = Number.isFinite(log10val) ? Math.max(0, log10val - base) : 0;
+  const trailing = Math.pow(10, frac);
+  return { head, trailing: trailing >= 10000 ? formatJPNumber(trailing) : null };
+}
+
 export function getDamageTitle(dmg, log10val) {
   const rank = infinityRankOf(typeof log10val === "number" ? log10val : (Number.isFinite(dmg) ? Math.log10(Math.max(1, dmg)) : Infinity));
   if (rank >= 3) return { title: "神の想定をワンパンした", quote: "「Infinityの果てで、神が土下座している」", cls: "text-rainbow" };

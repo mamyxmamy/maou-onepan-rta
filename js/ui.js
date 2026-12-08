@@ -20,8 +20,8 @@ import {
   getDamageTitle,
   multLog10,
   infinityRankOf,
-  formatBeyondInfinity
-} from "./state.js?v=22";
+  formatBeyondInfinity, beyondInfinityParts
+} from "./state.js?v=23";
 import { sound } from "./sound.js?v=9";
 import { getAssetImage } from "./assets.js?v=8";
 import {
@@ -473,7 +473,14 @@ export function updateHUD() {
   dom.lvDisplay.textContent = lvStr;
   dom.headerLvBadge.textContent = lvStr;
   const ml = multLog10();
-  dom.multDisplay.textContent = infinityRankOf(ml) > 0 ? `×${formatBeyondInfinity(ml)}` : `×${formatJPNumber(game.mult)}`;
+  const bp = beyondInfinityParts(ml);
+  if (bp) {
+    dom.multDisplay.innerHTML = bp.trailing
+      ? `<span class="block text-xs leading-tight">×${bp.head}</span><span class="block text-[10px] leading-tight text-zinc-100">${bp.trailing}</span>`
+      : `×${bp.head}!!`;
+  } else {
+    dom.multDisplay.textContent = `×${formatJPNumber(game.mult)}`;
+  }
   dom.comboText.textContent = `${game.games}G`;
 
   if (game.state === STATE.ISSEN) {
