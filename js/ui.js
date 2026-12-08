@@ -21,7 +21,7 @@ import {
   multLog10,
   infinityRankOf,
   formatBeyondInfinity, beyondInfinityParts
-} from "./state.js?v=28";
+} from "./state.js?v=29";
 import { sound } from "./sound.js?v=9";
 import { getAssetImage } from "./assets.js?v=8";
 import {
@@ -65,6 +65,7 @@ export function initDOM() {
   dom.superFlash = document.getElementById("super-flash");
   dom.blackoutLine = document.getElementById("blackout-line");
   dom.blackoutText = document.getElementById("blackout-text");
+  dom.blackoutImg = document.getElementById("blackout-img");
   dom.blackoutSub = document.getElementById("blackout-sub");
 
   dom.titleOverlay = document.getElementById("title-overlay");
@@ -73,6 +74,7 @@ export function initDOM() {
   dom.machineNext = document.getElementById("machine-next");
   dom.machineTag = document.getElementById("machine-tag");
   dom.machineName = document.getElementById("machine-name");
+  dom.machinePlate = document.getElementById("machine-plate");
   dom.machineDesc = document.getElementById("machine-desc");
   dom.machineDots = document.getElementById("machine-dots");
   dom.startSeatBtn = document.getElementById("start-seat-btn");
@@ -96,6 +98,7 @@ export function initDOM() {
 
   dom.comboText = document.getElementById("combo-text");
   dom.pushBtn = document.getElementById("push-btn");
+  dom.pushImg = document.getElementById("push-img");
   dom.pushLabel = document.getElementById("push-label");
   dom.pushSub = document.getElementById("push-sub");
   dom.vibToggle = document.getElementById("vib-toggle"); dom.vibImg = document.getElementById("vib-img"); dom.muteImg = document.getElementById("mute-img");
@@ -171,21 +174,36 @@ export function showCutin(text, color = "red") {
 }
 
 export function setPushMode(mode, label, sub, hot = false) {
-  dom.pushBtn.className = "push-btn w-[118px] h-[82px] flex flex-col items-center justify-center text-white shrink-0";
+  dom.pushBtn.className = "push-btn relative overflow-hidden w-[118px] h-[82px] flex flex-col items-center justify-center text-white shrink-0";
   if (mode === "red") dom.pushBtn.classList.add("mode-red");
   if (mode === "gold") dom.pushBtn.classList.add("mode-gold");
   if (mode === "rainbow") dom.pushBtn.classList.add("mode-rainbow");
   if (hot) dom.pushBtn.classList.add("hot-bounce");
   dom.pushLabel.textContent = label;
   dom.pushSub.textContent = sub;
+  if (dom.pushImg) {
+    const src = PUSH_IMGS[label] || "assets/push_blue.png";
+    dom.pushImg.dataset.cur = src;
+    if (!dom.pushImg.src.endsWith(src)) dom.pushImg.src = src;
+  }
 }
 
+const PUSH_IMGS = {
+  "PUSH": "assets/push_blue.png",
+  "一閃!!": "assets/push_issen.png",
+  "7揃いST": "assets/push_seven.png",
+  "GOD PUSH": "assets/push_god.png",
+  "決戦!!": "assets/push_kessen.png",
+  "もう1回!!": "assets/push_retry.png",
+  "神覚醒": "assets/push_kakusei.png",
+  "ワンパン!!": "assets/push_onepan.png",
+};
+
 export function flashPushAnomalyLabel() {
-  const prev = dom.pushLabel.textContent;
-  const word = Math.random() < 0.5 ? "GOD" : "脳汁";
-  dom.pushLabel.textContent = word;
+  if (!dom.pushImg) return;
+  dom.pushImg.src = "assets/push_god.png";
   setTimeout(() => {
-    if (dom.pushLabel.textContent === word) dom.pushLabel.textContent = prev;
+    if (dom.pushImg.dataset.cur) dom.pushImg.src = dom.pushImg.dataset.cur;
   }, 350);
 }
 
@@ -461,6 +479,7 @@ export function renderMachinePicker() {
   dom.machineTag.textContent = m.tag;
   dom.machineTag.className = `px-1.5 py-0.5 rounded text-[9px] font-black ${m.tagCls}`;
   dom.machineName.textContent = m.name;
+  if (dom.machinePlate) dom.machinePlate.src = `assets/plate_${m.id}.png`;
   dom.machineDesc.textContent = m.desc;
   dom.machineHudBadge.textContent = m.name;
   dom.machineDots.innerHTML = MACHINES.map((_, i) =>

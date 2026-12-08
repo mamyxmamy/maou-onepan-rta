@@ -91,7 +91,7 @@
 
       <!-- 突発3択チャレンジ オーバーレイ -->
       <div id="choice-overlay" class="hidden absolute inset-0 bg-black/82 z-30 flex flex-col items-center justify-center p-3 text-center backdrop-blur-[2px]">
-        <div class="text-xs font-black text-amber-300 tracking-widest mb-1">脳汁3択チャレンジ!!</div>
+        <img src="assets/plate_choice.png" alt="脳汁3択チャレンジ!!" class="h-9 w-auto object-contain mb-1" />
         <div class="text-base font-black text-white mb-4">直感でブッ放せ!! 選ぶのは1つ!!</div>
         <div class="grid grid-cols-3 gap-2.5 w-full max-w-[300px]">
           <button data-pick="0" class="choice-btn relative block w-full aspect-[2/1] overflow-hidden rounded-xl shadow-lg active:scale-95">
@@ -120,12 +120,13 @@
           <div id="super-intro" class="absolute inset-0 hidden items-center justify-center pointer-events-none z-30">
             <div id="super-intro-inner" class="text-center px-2">
               <img id="super-intro-img" src="./assets/super_cutin.jpg" alt="" class="mx-auto mb-2 w-[94%] max-w-[540px] rounded-lg border-2 border-amber-300/80 shadow-[0_0_28px_rgba(250,204,21,0.55)]">
-              <div class="font-black text-4xl sm:text-5xl text-rainbow drop-shadow-[0_0_18px_rgba(232,121,249,0.9)]">裏・神覚醒RUSH!!</div>
+              <img src="assets/plate_super_rush.png" alt="裏・神覚醒RUSH!!" class="mx-auto w-[92%] max-w-[440px] object-contain drop-shadow-[0_0_18px_rgba(232,121,249,0.9)]" />
               <div id="super-intro-sub" class="mt-2 font-black text-sm text-amber-200 drop-shadow-[0_0_10px_rgba(250,204,21,0.8)]">上位AT突入!! 15.00秒</div>
             </div>
           </div>
           <div id="blackout-overlay" class="hidden absolute inset-0 bg-black z-50 flex flex-col items-center justify-center p-4 text-center">
         <div id="blackout-line" class="hidden w-full h-1 bg-white shadow-[0_0_26px_#ffffff]"></div>
+        <img id="blackout-img" src="assets/god_cutin.jpg" alt="" class="hidden w-[94%] max-w-[520px] rounded-lg border-2 border-fuchsia-300/80 shadow-[0_0_34px_rgba(232,121,249,0.65)] mb-3" />
         <div id="blackout-text" class="hidden text-3xl font-black text-rainbow tracking-widest drop-shadow-[0_0_20px_rgba(255,255,255,0.85)]">GOD 覚醒</div>
         <div id="blackout-sub" class="hidden text-xs font-black text-amber-300 mt-2">攻撃力×7777倍 ＋ 上位AT確定</div>
       </div>
@@ -143,7 +144,8 @@
           <div class="flex-1 min-w-0">
             <div class="flex items-center justify-center gap-1.5">
               <span id="machine-tag" class="px-1.5 py-0.5 rounded text-[9px] font-black bg-cyan-900 text-cyan-200">バランス型</span>
-              <span id="machine-name" class="text-sm font-black text-white truncate">王道・勇者ver</span>
+              <span id="machine-name" class="hidden">王道・勇者ver</span>
+              <img id="machine-plate" src="assets/plate_hero.png" alt="台名" class="h-7 w-auto max-w-[190px] object-contain" />
             </div>
             <p id="machine-desc" class="text-[10px] text-zinc-300 mt-1 leading-snug">レア役1/18・一閃80%・7揃いSTの王道スペック</p>
             <div id="machine-dots" class="flex items-center justify-center gap-1.5 mt-1.5"></div>
@@ -151,13 +153,16 @@
           <button id="machine-next" class="w-8 h-10 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-zinc-200 font-black text-base flex items-center justify-center active:scale-95 shrink-0">▶</button>
         </div>
 
-        <button id="start-seat-btn" class="w-full max-w-[290px] py-2 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-500 border-2 border-cyan-200 text-white font-black text-xs tracking-wider shadow-[0_0_20px_rgba(56,189,248,0.6)] active:scale-95">
-          ▶ 着席スタート（PUSH / SPACE）
+        <button id="start-seat-btn" class="w-full max-w-[290px] h-[54px] p-0 overflow-hidden rounded-xl border-2 border-amber-200/70 shadow-[0_0_20px_rgba(250,204,21,0.45)] active:scale-95">
+          <img src="assets/btn_start.png" alt="冒険に出る" class="w-full h-full object-cover pointer-events-none block" />
         </button>
       </div>
 
       <!-- リザルト画面オーバーレイ -->
       <div id="result-overlay" style="background-color:#09090b;" class="hidden fixed inset-0 z-50 flex flex-col justify-between p-3 overflow-y-auto no-scrollbar">
+        <div class="text-center">
+          <img src="assets/plate_result.png" alt="RESULT" class="h-10 w-auto mx-auto object-contain" />
+        </div>
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0 flex-1">
             <div class="text-[9px] font-black text-zinc-400 tracking-wider">到達称号</div>
@@ -269,9 +274,10 @@
       </div>
 
       <!-- 中央：極太PUSHボタン -->
-      <button id="push-btn" class="push-btn w-[118px] h-[82px] flex flex-col items-center justify-center text-white shrink-0">
-        <span id="push-label" class="font-impact text-xl tracking-wider leading-none drop-shadow-[0_2px_3px_rgba(0,0,0,0.85)]">PUSH</span>
-        <span id="push-sub" class="text-[9px] font-black text-white/90 mt-1 leading-none">長押しオート</span>
+      <button id="push-btn" class="push-btn relative overflow-hidden w-[118px] h-[82px] flex flex-col items-center justify-center text-white shrink-0">
+        <img id="push-img" src="assets/push_blue.png" alt="PUSH" class="absolute inset-0 w-full h-full object-cover pointer-events-none" />
+        <span id="push-label" class="hidden">PUSH</span>
+        <span id="push-sub" class="hidden">長押しオート</span>
       </button>
 
       <!-- 右側：音量ON/OFF ＆ 実績・カスタム・順位 -->
@@ -305,6 +311,9 @@
         <div id="tab-ach" class="space-y-1.5"></div>
 
         <div id="tab-ranking" class="hidden space-y-2 text-xs">
+          <div class="text-center">
+            <img src="assets/plate_ranking.png" alt="オンラインランキング" class="h-9 w-auto mx-auto object-contain" />
+          </div>
           <div class="p-2 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-between gap-2">
             <input id="player-name-input" type="text" maxlength="12" placeholder="プレイヤー名（最大12文字）" class="flex-1 min-w-0 px-2 py-1 rounded-lg bg-black border border-zinc-700 text-xs font-bold text-white focus:outline-none focus:border-cyan-400" />
             <span id="ranking-mode-badge" class="px-2 py-0.5 rounded-full text-[9px] font-black bg-zinc-800 text-cyan-300 border border-cyan-500/50 shrink-0">LOCAL</span>
@@ -356,6 +365,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/main.js?v=28"></script>
+  <script type="module" src="./js/main.js?v=29"></script>
 </body>
 </html>

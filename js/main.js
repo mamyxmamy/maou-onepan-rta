@@ -3,10 +3,10 @@
 // =========================================================================
 
 import { STATE, MACHINES } from "./config.js?v=8";
-import { game, runtime, initEnemyQueue } from "./state.js?v=28";
+import { game, runtime, initEnemyQueue } from "./state.js?v=29";
 import { sound, vibrate } from "./sound.js?v=9";
 import { preloadAssets } from "./assets.js?v=8";
-import { initRenderer, renderFrame, getCanvasSize, spawnParticles } from "./renderer.js?v=28";
+import { initRenderer, renderFrame, getCanvasSize, spawnParticles } from "./renderer.js?v=29";
 import { initReel, setReelGrid, clearPaylines } from "./reel.js?v=8";
 import {
   dom,
@@ -16,14 +16,14 @@ import {
   updateUnreadDot,
   updateHUD,
   bindModalAndUtilityEvents
-} from "./ui.js?v=28";
+} from "./ui.js?v=29";
 import {
   startNewRun,
   stepIssenRush,
   resolveChoice,
   executeMaouOnePan,
   updateGameTick
-} from "./engine.js?v=28";
+} from "./engine.js?v=29";
 
 // 設計サイズ 430x764 を基準に、画面がそれより大きい端末では筐体ごと等比拡大する。
 // 固定px指定の文字・ボタン・リール図柄まで一括で大きくし、相対的な小ささ（読めなさ）を防ぐ。
@@ -43,6 +43,12 @@ function fitStage() {
     cab.style.height = "";
   }
 }
+
+// 生成画像プレート類の先読み（差し替え時のチラつき防止）
+["push_blue", "push_issen", "push_seven", "push_god", "push_kessen", "push_retry", "push_kakusei", "push_onepan",
+ "plate_hero", "plate_shura", "plate_god", "plate_result", "plate_choice", "plate_ranking", "plate_super_rush", "btn_start"
+].forEach(n => { const i = new Image(); i.src = `assets/${n}.png`; });
+{ const i = new Image(); i.src = "assets/god_cutin.jpg"; }
 
 function onPushDown(e) {
   if (e) e.preventDefault();

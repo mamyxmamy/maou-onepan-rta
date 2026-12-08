@@ -19,7 +19,7 @@ import {
   powerLog10,
   infinityRankOf,
   formatBeyondInfinity
-} from "./state.js?v=28";
+} from "./state.js?v=29";
 import { sound, vibrate } from "./sound.js?v=9";
 import {
   getCanvasSize,
@@ -29,7 +29,7 @@ import {
   spawnLevelUpPopup,
   spawnDamagePopup,
   spawnParticles
-} from "./renderer.js?v=28";
+} from "./renderer.js?v=29";
 import { setReelGrid, triggerReelReverseSpin } from "./reel.js?v=8";
 import { submitScore } from "./ranking.js?v=8";
 import {
@@ -41,7 +41,7 @@ import {
   flashPushAnomalyLabel,
   unlockAchievement,
   updateHUD,
-  drawSlumpGraph, showSuperIntro } from "./ui.js?v=28";
+  drawSlumpGraph, showSuperIntro } from "./ui.js?v=29";
 
 // 6種の違和感演出（特化・引き戻し濃厚）
 export function triggerAnomaly() {
@@ -425,6 +425,7 @@ export function triggerGodFreeze() {
     sound.playKakutei();
     vibrate([400]);
     dom.blackoutLine.classList.add("hidden");
+    if (dom.blackoutImg) dom.blackoutImg.classList.remove("hidden");
     dom.blackoutText.textContent = "GOD 覚醒";
     showSuperIntro("GOD覚醒!! 倍率×7777 ＋ 桁ブースト ＋ 上位AT");
     dom.blackoutSub.textContent = "倍率×7777 ＋ 桁ブースト ＋ 上位AT確定";
@@ -435,6 +436,7 @@ export function triggerGodFreeze() {
 
   setTimeout(() => {
     dom.blackoutOverlay.classList.add("hidden");
+    if (dom.blackoutImg) dom.blackoutImg.classList.add("hidden");
     const godDigitBonus = Math.min(30, Math.floor(multLog10() / 2));
     applyMultGain(7777);
     if (godDigitBonus > 0) applyMultGain(Math.pow(10, godDigitBonus));
