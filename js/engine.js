@@ -19,7 +19,7 @@ import {
   powerLog10,
   infinityRankOf,
   formatBeyondInfinity
-} from "./state.js?v=34";
+} from "./state.js?v=35";
 import { sound, vibrate } from "./sound.js?v=9";
 import {
   getCanvasSize,
@@ -29,7 +29,7 @@ import {
   spawnLevelUpPopup,
   spawnDamagePopup,
   spawnParticles
-} from "./renderer.js?v=34";
+} from "./renderer.js?v=35";
 import { setReelGrid, triggerReelReverseSpin } from "./reel.js?v=8";
 import { submitScore } from "./ranking.js?v=8";
 import {
@@ -41,7 +41,7 @@ import {
   flashPushAnomalyLabel,
   unlockAchievement,
   updateHUD,
-  drawSlumpGraph, showSuperIntro } from "./ui.js?v=34";
+  drawSlumpGraph, showSuperIntro } from "./ui.js?v=35";
 
 // 6種の違和感演出（特化・引き戻し濃厚）
 export function triggerAnomaly() {
@@ -457,8 +457,8 @@ export function triggerGodFreeze() {
     dom.blackoutLine.classList.add("hidden");
     if (dom.blackoutImg) dom.blackoutImg.classList.remove("hidden");
     dom.blackoutText.textContent = "GOD 覚醒";
-    showSuperIntro("GOD覚醒!! 倍率×7777 ＋ 桁ブースト ＋ 上位AT");
-    dom.blackoutSub.textContent = "倍率×7777 ＋ 桁ブースト ＋ 上位AT確定";
+    showSuperIntro("GOD覚醒!! 倍率×7777 ＋ 桁ブースト ＋ 上位AT ＋ 30秒");
+    dom.blackoutSub.textContent = "倍率×7777 ＋ 桁ブースト ＋ 上位AT確定 ＋ 残り時間+30秒";
     dom.blackoutText.classList.remove("hidden");
     dom.blackoutSub.classList.remove("hidden");
     flashLamps(1200, true);
@@ -471,10 +471,11 @@ export function triggerGodFreeze() {
     applyMultGain(7777);
     if (godDigitBonus > 0) applyMultGain(Math.pow(10, godDigitBonus));
     game.hitstop = Math.max(game.hitstop || 0, 0.12);
+    game.timeLeft += 30;
     game.isSuperAT = true;
     game.superLoops = Math.max(1, game.superLoops);
     game.state = STATE.NORMAL;
-    setReelGrid("GOD", "GOD揃い!! 倍率×7777＆桁ブースト!! 上位AT確定!!", "text-rainbow");
+    setReelGrid("GOD", "GOD揃い!! 倍率×7777＆桁ブースト!! 上位AT確定＋30秒!!", "text-rainbow");
     setPushMode("rainbow", "GOD PUSH", "裏・神覚醒RUSH!!", true);
     sound.startBgm("super");
     recordSlump("god");

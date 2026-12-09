@@ -21,7 +21,7 @@ import {
   multLog10,
   infinityRankOf,
   formatBeyondInfinity, beyondInfinityParts
-} from "./state.js?v=34";
+} from "./state.js?v=35";
 import { sound } from "./sound.js?v=9";
 import { getAssetImage } from "./assets.js?v=8";
 import {
@@ -333,7 +333,7 @@ export function renderSpec() {
       <div class="font-black text-fuchsia-300">上位AT（裏・神覚醒RUSH）中</div>
       ${row("レア役合算", "1/10（弱 1/19・強 1/24・確定 1/200）")}
       ${row("レア役の倍率", "通常時の10倍（×20 / ×50 / ×1000）")}
-      ${row("GOD", "通常時と同じ確率で抽選（当選で×7777）")}
+      ${row("GOD", "通常時と同じ確率で抽選（当選で×7777＋30秒）")}
     </div>
     <div class="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 space-y-1 font-bold">
       <div class="font-black text-emerald-300">3択チャレンジ＆魔王戦</div>
@@ -347,7 +347,7 @@ export function renderSpec() {
       ${row("通常AT終了時", "基本25% / 最終ダメージ1兆以上 50% / 1京以上 75%")}
       ${row("上位ATの継続", "50%")}
       ${row("設定ボーナス", "（設定−1）×3.5% を加算（上限92%）")}
-      ${row("GOD揃い", "×7777倍＋上位AT確定突入")}
+      ${row("GOD揃い", "×7777倍＋桁ブースト＋上位AT確定＋残り時間30秒")}
     </div>`;
 }
 
@@ -755,7 +755,7 @@ export function bindModalAndUtilityEvents() {
   dom.vibToggle.addEventListener("click", () => {
     runtime.vibEnabled = !runtime.vibEnabled;
     if (dom.vibImg) {
-      dom.vibImg.src = runtime.vibEnabled ? "assets/btn_vib_on.png" : "assets/btn_vib_off.png?v=34";
+      dom.vibImg.src = runtime.vibEnabled ? "assets/btn_vib_on.png" : "assets/btn_vib_off.png?v=35";
       dom.vibImg.alt = runtime.vibEnabled ? "振動ON" : "振動OFF";
     }
   });
@@ -764,7 +764,7 @@ export function bindModalAndUtilityEvents() {
     sound.init();
     sound.setMuted(!sound.muted);
     if (dom.muteImg) {
-      dom.muteImg.src = sound.muted ? "assets/btn_snd_off.png?v=34" : "assets/btn_snd_on.png";
+      dom.muteImg.src = sound.muted ? "assets/btn_snd_off.png?v=35" : "assets/btn_snd_on.png";
       dom.muteImg.alt = sound.muted ? "音OFF" : "音ON";
     }
   });
