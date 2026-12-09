@@ -19,7 +19,7 @@ import {
   powerLog10,
   infinityRankOf,
   formatBeyondInfinity
-} from "./state.js?v=32";
+} from "./state.js?v=33";
 import { sound, vibrate } from "./sound.js?v=9";
 import {
   getCanvasSize,
@@ -29,7 +29,7 @@ import {
   spawnLevelUpPopup,
   spawnDamagePopup,
   spawnParticles
-} from "./renderer.js?v=32";
+} from "./renderer.js?v=33";
 import { setReelGrid, triggerReelReverseSpin } from "./reel.js?v=8";
 import { submitScore } from "./ranking.js?v=8";
 import {
@@ -41,7 +41,7 @@ import {
   flashPushAnomalyLabel,
   unlockAchievement,
   updateHUD,
-  drawSlumpGraph, showSuperIntro } from "./ui.js?v=32";
+  drawSlumpGraph, showSuperIntro } from "./ui.js?v=33";
 
 // 6種の違和感演出（特化・引き戻し濃厚）
 export function triggerAnomaly() {
@@ -245,11 +245,19 @@ export function processNormalGame() {
   registerHit();
   const nr = Math.random();
   const nRole = nr < 0.34 ? "BL" : nr < 0.64 ? "RP" : "HAZURE";
-  setReelGrid(
-    nRole,
-    game.isSuperAT ? "裏・神覚醒ワープ中!!" : "爆速レベリング中...",
-    game.isSuperAT ? "text-rainbow" : "text-cyan-300"
-  );
+  if (nRole === "BL") {
+    // ベル揃い：そのゲームのEXPの+50%を追加で得る（小役として意味を持たせる）
+    const bellBonus = Math.max(1, Math.round(lvGain * 0.5));
+    game.level += bellBonus;
+    game.atk += bellBonus * 18;
+    setReelGrid("BL", `ベル揃い!! EXPボーナス +${bellBonus}`, "text-yellow-300");
+  } else {
+    setReelGrid(
+      nRole,
+      game.isSuperAT ? "裏・神覚醒ワープ中!!" : "爆速レベリング中...",
+      game.isSuperAT ? "text-rainbow" : "text-cyan-300"
+    );
+  }
   if (game.games % 3 === 0) spawnDamagePopup(game.atk * game.mult);
   if (game.games % 8 === 0) recordSlump();
 

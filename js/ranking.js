@@ -5,7 +5,7 @@
 // =========================================================================
 
 import { MACHINES } from "./config.js?v=8";
-import { formatJPNumber, getDamageTitle, infinityRankOf, formatBeyondInfinity } from "./state.js?v=32";
+import { formatJPNumber, getDamageTitle, infinityRankOf, formatBeyondInfinity } from "./state.js?v=33";
 
 /**
  * Firebase プロジェクト設定（公開時にご自身の Firebase コンソールから取得した値を設定）

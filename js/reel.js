@@ -82,10 +82,38 @@ function renderSymbolCell(cellEl, symCode) {
   }
 }
 
+// リール下の役名テキストは「イベント役だけ・最低0.7秒保持」で更新する。
+// 通常図柄（RP/HAZURE）の定型文で上書きすると高速時に流れて読めないため。
+const LABEL_MINOR = new Set(["RP", "HAZURE"]);
+let labelHoldUntil = 0;
+let labelTimer = null;
+let pendingLabel = null;
+function applyRoleLabel(text, cls) {
+  if (!reelRoleText) return;
+  reelRoleText.textContent = text;
+  reelRoleText.className = `${cls} tracking-wider truncate`;
+  labelHoldUntil = performance.now() + 700;
+}
+
 export function setReelGrid(roleType, roleLabel, colorCls = "text-cyan-300") {
-  if (reelRoleText) {
-    reelRoleText.textContent = roleLabel;
-    reelRoleText.className = `${colorCls} tracking-wider truncate`;
+  if (reelRoleText && !LABEL_MINOR.has(roleType)) {
+    const now = performance.now();
+    if (now >= labelHoldUntil) {
+      pendingLabel = null;
+      applyRoleLabel(roleLabel, colorCls);
+    } else {
+      pendingLabel = [roleLabel, colorCls];
+      if (!labelTimer) {
+        labelTimer = setTimeout(() => {
+          labelTimer = null;
+          if (pendingLabel) {
+            const [t, c] = pendingLabel;
+            pendingLabel = null;
+            applyRoleLabel(t, c);
+          }
+        }, labelHoldUntil - now);
+      }
+    }
   }
   clearPaylines();
 
@@ -105,11 +133,14 @@ export function setReelGrid(roleType, roleLabel, colorCls = "text-cyan-300") {
     placeLine(lk, roleType);
     lineColor = roleType === "BL" ? "#facc15" : "#38bdf8";
   } else if (roleType === "WEAK_CHERRY") {
-    // 角チェリー（弱）
+    // 角チェリー（弱）：左角＋右中段の2個置き＋斜めラインで「役」として読ませる
     const r = Math.random() < 0.5 ? 0 : 2;
     g[0][r] = "CH";
-    g[2][1] = "RP";
+    g[2][1] = "CH";
     reelGridEls[0][r].classList.add("hit-pop");
+    reelGridEls[2][1].classList.add("hit-pop");
+    activeLine = r === 0 ? "diagDown" : "diagUp";
+    lineColor = "#4ade80";
   } else if (roleType === "STRONG_CHERRY") {
     // 角チェリー＋右中段7/BAR（強）
     const r = Math.random() < 0.5 ? 0 : 2;
