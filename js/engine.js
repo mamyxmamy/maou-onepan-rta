@@ -19,7 +19,7 @@ import {
   powerLog10,
   infinityRankOf,
   formatBeyondInfinity
-} from "./state.js?v=31";
+} from "./state.js?v=32";
 import { sound, vibrate } from "./sound.js?v=9";
 import {
   getCanvasSize,
@@ -29,7 +29,7 @@ import {
   spawnLevelUpPopup,
   spawnDamagePopup,
   spawnParticles
-} from "./renderer.js?v=31";
+} from "./renderer.js?v=32";
 import { setReelGrid, triggerReelReverseSpin } from "./reel.js?v=8";
 import { submitScore } from "./ranking.js?v=8";
 import {
@@ -41,7 +41,7 @@ import {
   flashPushAnomalyLabel,
   unlockAchievement,
   updateHUD,
-  drawSlumpGraph, showSuperIntro } from "./ui.js?v=31";
+  drawSlumpGraph, showSuperIntro } from "./ui.js?v=32";
 
 // 6種の違和感演出（特化・引き戻し濃厚）
 export function triggerAnomaly() {
@@ -126,6 +126,7 @@ export function startNewRun() {
   game.hitstop = 0;
   game.digitFlash = 0;
   game.choiceTriggered = false;
+  game._choiceRevealing = false;
   game.lastJudge = "GOOD";
   game.finalDamage = 0;
   game.spinAccum = 0;
@@ -386,24 +387,45 @@ export function enterChoiceChallenge() {
 }
 
 export function resolveChoice(pick) {
-  if (game.state !== STATE.CHOICE) return;
-  dom.choiceOverlay.classList.add("hidden");
-  if (pick === game.choiceAnswer) {
-    unlockAchievement("choice_win");
-    sound.playKyuin(3);
-    flashLamps(750, true);
-    vibrate([60, 30, 160]);
-    applyMultGain(100);
-    showCutin(getCutinText("choiceWin"), "rainbow");
-    setReelGrid("RB7", "3択正解!! 攻撃力×100倍!!", "text-rainbow");
-    recordSlump("special");
-  } else {
-    sound.playRare();
-    applyMultGain(2);
-    showCutin("惜しい!! 参加賞 ×2倍", "gold");
-  }
-  game.state = STATE.NORMAL;
-  updateHUD();
+  if (game.state !== STATE.CHOICE || game._choiceRevealing) return;
+  game._choiceRevealing = true;
+  const correct = pick === game.choiceAnswer;
+  // 答え合わせ演出：正解ボタンを強く光らせ、他のボタンを落としてから結果を出す
+  const GLOW = ["ring-4", "ring-amber-300", "brightness-150", "scale-110", "z-10", "shadow-[0_0_26px_rgba(250,204,21,0.95)]"];
+  dom.choiceBtns.forEach((btn, idx) => {
+    if (idx === game.choiceAnswer) btn.classList.add(...GLOW);
+    else if (idx === pick) btn.classList.add("opacity-40", "grayscale");
+    else btn.classList.add("opacity-60");
+  });
+  if (correct) { sound.playKyuin(3); vibrate([50, 30, 120]); }
+  else sound.playRare();
+  setTimeout(() => {
+    dom.choiceBtns.forEach(btn => btn.classList.remove(...GLOW, "opacity-40", "grayscale", "opacity-60"));
+    dom.choiceOverlay.classList.add("hidden");
+    game._choiceRevealing = false;
+    if (correct) {
+      unlockAchievement("choice_win");
+      sound.playKakutei();
+      flashLamps(900, true);
+      vibrate([80, 40, 80, 40, 220]);
+      game.hitstop = Math.max(game.hitstop || 0, 0.09);
+      if (dom.superFlash) {
+        dom.superFlash.classList.remove("super-flash-play");
+        void dom.superFlash.offsetWidth;
+        dom.superFlash.classList.add("super-flash-play");
+      }
+      applyMultGain(100);
+      showCutin(getCutinText("choiceWin"), "rainbow");
+      setReelGrid("RB7", "3択正解!! 倍率×100倍!!", "text-rainbow");
+      spawnDamagePopup(game.atk * game.mult);
+      recordSlump("special");
+    } else {
+      applyMultGain(2);
+      showCutin("惜しい!! 参加賞 ×2倍", "gold");
+    }
+    game.state = STATE.NORMAL;
+    updateHUD();
+  }, 700);
 }
 
 export function triggerGodFreeze() {
