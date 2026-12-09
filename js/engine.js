@@ -4,7 +4,7 @@
 // ※厳守：UI破壊なし・先バレなし・時間上乗せなし（通常30.00s / 上位15.00s固定）
 // =========================================================================
 
-import { STATE, MACHINES } from "./config.js?v=8";
+import { STATE, MACHINES, TEST_MODE } from "./config.js?v=8";
 import {
   game,
   runtime,
@@ -19,7 +19,7 @@ import {
   powerLog10,
   infinityRankOf,
   formatBeyondInfinity
-} from "./state.js?v=33";
+} from "./state.js?v=34";
 import { sound, vibrate } from "./sound.js?v=9";
 import {
   getCanvasSize,
@@ -29,7 +29,7 @@ import {
   spawnLevelUpPopup,
   spawnDamagePopup,
   spawnParticles
-} from "./renderer.js?v=33";
+} from "./renderer.js?v=34";
 import { setReelGrid, triggerReelReverseSpin } from "./reel.js?v=8";
 import { submitScore } from "./ranking.js?v=8";
 import {
@@ -41,7 +41,7 @@ import {
   flashPushAnomalyLabel,
   unlockAchievement,
   updateHUD,
-  drawSlumpGraph, showSuperIntro } from "./ui.js?v=33";
+  drawSlumpGraph, showSuperIntro } from "./ui.js?v=34";
 
 // 6種の違和感演出（特化・引き戻し濃厚）
 export function triggerAnomaly() {
@@ -195,7 +195,7 @@ export function processNormalGame() {
   // 3. 強レア役（強チェリー / チャンス目：×5倍・特化40%）
   if (roll < godR + kakuteiR + strongR) {
     game.runStrong++;
-    const willSpecial = Math.random() < 0.40;
+    const willSpecial = Math.random() < (TEST_MODE ? 1.0 : 0.40);
     const isStrongCherry = Math.random() < 0.55;
     if (willSpecial) {
       if (Math.random() < 0.45) triggerAnomaly();
@@ -223,7 +223,7 @@ export function processNormalGame() {
   // 4. 弱レア役（弱チェリー / スイカ：×2倍・特化10%）
   if (roll < godR + kakuteiR + strongR + weakR) {
     game.runWeak++;
-    const willSpecial = Math.random() < 0.10;
+    const willSpecial = Math.random() < (TEST_MODE ? 0.60 : 0.10);
     const isSuika = Math.random() < 0.5;
     if (willSpecial && Math.random() < 0.5) triggerAnomaly();
     sound.playRare();
@@ -261,7 +261,7 @@ export function processNormalGame() {
   if (game.games % 3 === 0) spawnDamagePopup(game.atk * game.mult);
   if (game.games % 8 === 0) recordSlump();
 
-  if (Math.random() < 0.002) {
+  if (Math.random() < (TEST_MODE ? 0.10 : 0.002)) {
     triggerAnomaly();
     sound.playKyuin(1);
     flashLamps(520, true);
@@ -271,7 +271,7 @@ export function processNormalGame() {
   }
 
   // 残り10秒未満で突発3択チャレンジ抽選
-  if (!game.choiceTriggered && game.timeLeft < 10 && game.timeLeft > 2 && Math.random() < 0.05) {
+  if (!game.choiceTriggered && game.timeLeft < 10 && game.timeLeft > 2 && Math.random() < (TEST_MODE ? 1.0 : 0.05)) {
     game.choiceTriggered = true;
     enterChoiceChallenge();
   }
@@ -334,7 +334,7 @@ export function processST7Game() {
   const expLv = Math.max(0, Math.floor(powerLog10()));
   triggerHeroSwing();
   slashFrontEnemy();
-  const hitRate = game.isSuperAT ? (1 / 12) : (1 / 15);
+  const hitRate = TEST_MODE ? (1 / 3) : game.isSuperAT ? (1 / 12) : (1 / 15);
   if (Math.random() < hitRate) {
     game.st7Combo++;
     if (game.st7Combo >= 5) unlockAchievement("st7_5");
@@ -619,6 +619,7 @@ export function showResultScreen() {
   // 引き戻し（上位ATツラヌキ）抽選
   let comebackRate = game.isSuperAT ? 0.50 : game.finalDamage >= 1e16 ? 0.75 : game.finalDamage >= 1e12 ? 0.50 : 0.25;
   comebackRate = Math.min(0.92, comebackRate + (game.setting - 1) * 0.035);
+  if (TEST_MODE) comebackRate = 0.95;
   const willComeback = Math.random() < comebackRate;
 
   const bestLog10 = saveData.stats.bestLog10 || (saveData.stats.bestDmg > 0 ? Math.log10(saveData.stats.bestDmg) : 0);

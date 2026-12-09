@@ -2,7 +2,9 @@
 // 3機種スペック・確率テーブル・称号・実績・カスタム定義・Phase 2アセットマニフェスト
 // =========================================================================
 
-export const STORAGE_KEY = "maou_onepan_rta_final_v1";
+// PV撮影用テストモード（test.html が window.__TEST_MODE__ を立てる）
+export const TEST_MODE = typeof window !== "undefined" && window.__TEST_MODE__ === true;
+export const STORAGE_KEY = TEST_MODE ? "maou_onepan_rta_test_v1" : "maou_onepan_rta_final_v1";
 
 export const STATE = Object.freeze({
   STANDBY: "STANDBY",
@@ -70,6 +72,18 @@ export const MACHINES = [
     issenSuperCont: 0.90
   }
 ];
+
+// テストモード：全機種の確率を撮影用に底上げする（本番の数値には影響しない）
+if (TEST_MODE) {
+  MACHINES.forEach(m => {
+    m.weakRate = 1 / 3;
+    m.strongRate = 1 / 4;
+    m.kakuteiRate = 1 / 8;
+    m.godRate = 1 / 10;
+    m.issenCont = 0.95;
+    m.issenSuperCont = 0.97;
+  });
+}
 
 // 実績（全11種 ※先バレ関連実績なし）
 export const ACHIEVEMENTS = [

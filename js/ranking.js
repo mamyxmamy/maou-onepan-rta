@@ -4,8 +4,8 @@
 // - 未設定時・オフライン時は localStorage ローカルランキングへ安全にフォールバック
 // =========================================================================
 
-import { MACHINES } from "./config.js?v=8";
-import { formatJPNumber, getDamageTitle, infinityRankOf, formatBeyondInfinity } from "./state.js?v=33";
+import { MACHINES, TEST_MODE } from "./config.js?v=8";
+import { formatJPNumber, getDamageTitle, infinityRankOf, formatBeyondInfinity } from "./state.js?v=34";
 
 /**
  * Firebase プロジェクト設定（公開時にご自身の Firebase コンソールから取得した値を設定）
@@ -104,6 +104,7 @@ function saveLocalScore(entry) {
  * 1プレイ確定時のスコアを登録する（オンライン設定時はFirestore、未設定時はローカル保存）
  */
 export async function submitScore({ machineIdx, finalDamage, finalLog10, games, maxIssen, superLoops }) {
+  if (TEST_MODE) return false; // テストモードの記録はランキングへ送らない
   const machine = MACHINES[machineIdx] || MACHINES[0];
   const titleObj = getDamageTitle(finalDamage, finalLog10);
   const entry = {
