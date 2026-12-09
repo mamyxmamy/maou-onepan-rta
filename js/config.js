@@ -41,7 +41,9 @@ export const MACHINES = [
     godRate: 1 / 1500,
     issenShare: 0.65,
     issenCont: 0.80,
-    issenSuperCont: 0.90
+    issenSuperCont: 0.90,
+    bellRate: 1 / 15,
+    replayRate: 1 / 7.3
   },
   {
     id: "shura",
@@ -55,7 +57,9 @@ export const MACHINES = [
     godRate: 1 / 1500,
     issenShare: 1.0,
     issenCont: 0.85,
-    issenSuperCont: 0.93
+    issenSuperCont: 0.93,
+    bellRate: 1 / 10,
+    replayRate: 1 / 8.5
   },
   {
     id: "god",
@@ -69,7 +73,9 @@ export const MACHINES = [
     godRate: 1 / 500,
     issenShare: 0.65,
     issenCont: 0.80,
-    issenSuperCont: 0.90
+    issenSuperCont: 0.90,
+    bellRate: 1 / 20,
+    replayRate: 1 / 6.5
   }
 ];
 
@@ -82,6 +88,8 @@ if (TEST_MODE) {
     m.godRate = 1 / 10;
     m.issenCont = 0.95;
     m.issenSuperCont = 0.97;
+    m.bellRate = 1 / 3;
+    m.replayRate = 1 / 3;
   });
 }
 
