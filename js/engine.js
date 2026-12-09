@@ -19,7 +19,7 @@ import {
   powerLog10,
   infinityRankOf,
   formatBeyondInfinity
-} from "./state.js?v=35";
+} from "./state.js?v=36";
 import { sound, vibrate } from "./sound.js?v=9";
 import {
   getCanvasSize,
@@ -29,7 +29,7 @@ import {
   spawnLevelUpPopup,
   spawnDamagePopup,
   spawnParticles
-} from "./renderer.js?v=35";
+} from "./renderer.js?v=36";
 import { setReelGrid, triggerReelReverseSpin } from "./reel.js?v=8";
 import { submitScore } from "./ranking.js?v=8";
 import {
@@ -41,7 +41,7 @@ import {
   flashPushAnomalyLabel,
   unlockAchievement,
   updateHUD,
-  drawSlumpGraph, showSuperIntro } from "./ui.js?v=35";
+  drawSlumpGraph, showSuperIntro } from "./ui.js?v=36";
 
 // 6種の違和感演出（特化・引き戻し濃厚）
 export function triggerAnomaly() {
@@ -251,6 +251,10 @@ export function processNormalGame() {
     game.level += bellBonus;
     game.atk += bellBonus * 18;
     setReelGrid("BL", `ベル揃い!! EXPボーナス +${bellBonus}`, "text-yellow-300");
+  } else if (nRole === "RP") {
+    // リプレイ揃い：残り時間+0.5秒（パチスロのリプレイ＝もう1ゲームの時間版）
+    game.timeLeft += 0.5;
+    setReelGrid("RP", "リプレイ揃い!! 残り時間+0.5秒", "text-sky-300");
   } else {
     setReelGrid(
       nRole,

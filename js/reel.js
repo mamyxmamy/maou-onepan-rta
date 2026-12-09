@@ -84,7 +84,7 @@ function renderSymbolCell(cellEl, symCode) {
 
 // リール下の役名テキストは「イベント役だけ・最低0.7秒保持」で更新する。
 // 通常図柄（RP/HAZURE）の定型文で上書きすると高速時に流れて読めないため。
-const LABEL_MINOR = new Set(["RP", "HAZURE"]);
+const LABEL_MINOR = new Set(["HAZURE"]);
 let labelHoldUntil = 0;
 let labelTimer = null;
 let pendingLabel = null;
