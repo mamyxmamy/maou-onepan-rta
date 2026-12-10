@@ -21,7 +21,7 @@ import {
   multLog10,
   infinityRankOf,
   formatBeyondInfinity, beyondInfinityParts
-} from "./state.js?v=40";
+} from "./state.js?v=41";
 import { sound } from "./sound.js?v=9";
 import { getAssetImage } from "./assets.js?v=8";
 import {
@@ -759,7 +759,7 @@ export function bindModalAndUtilityEvents() {
   dom.vibToggle.addEventListener("click", () => {
     runtime.vibEnabled = !runtime.vibEnabled;
     if (dom.vibImg) {
-      dom.vibImg.src = runtime.vibEnabled ? "assets/btn_vib_on.png" : "assets/btn_vib_off.png?v=40";
+      dom.vibImg.src = runtime.vibEnabled ? "assets/btn_vib_on.png" : "assets/btn_vib_off.png?v=41";
       dom.vibImg.alt = runtime.vibEnabled ? "振動ON" : "振動OFF";
     }
   });
@@ -768,7 +768,7 @@ export function bindModalAndUtilityEvents() {
     sound.init();
     sound.setMuted(!sound.muted);
     if (dom.muteImg) {
-      dom.muteImg.src = sound.muted ? "assets/btn_snd_off.png?v=40" : "assets/btn_snd_on.png";
+      dom.muteImg.src = sound.muted ? "assets/btn_snd_off.png?v=41" : "assets/btn_snd_on.png";
       dom.muteImg.alt = sound.muted ? "音OFF" : "音ON";
     }
   });

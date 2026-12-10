@@ -19,7 +19,7 @@ import {
   powerLog10,
   infinityRankOf,
   formatBeyondInfinity
-} from "./state.js?v=40";
+} from "./state.js?v=41";
 import { sound, vibrate } from "./sound.js?v=9";
 import {
   getCanvasSize,
@@ -29,7 +29,7 @@ import {
   spawnLevelUpPopup,
   spawnDamagePopup,
   spawnParticles
-} from "./renderer.js?v=40";
+} from "./renderer.js?v=41";
 import { setReelGrid, triggerReelReverseSpin } from "./reel.js?v=8";
 import { submitScore } from "./ranking.js?v=8";
 import {
@@ -41,7 +41,7 @@ import {
   flashPushAnomalyLabel,
   unlockAchievement,
   updateHUD,
-  drawSlumpGraph, showSuperIntro } from "./ui.js?v=40";
+  drawSlumpGraph, showSuperIntro } from "./ui.js?v=41";
 
 // 6種の違和感演出（特化・引き戻し濃厚）
 export function triggerAnomaly() {
@@ -304,7 +304,7 @@ export function enterSpecialZone() {
     game.st7Combo = 0;
     setPushMode("gold", "7揃いST", "長押しで7を狙え!!", true);
     showCutin(getCutinText("st7"), "gold");
-    sound.startBgm("special");
+    sound.startBgm(game.isSuperAT ? "super" : "special");
   }
   updateHUD();
 }
