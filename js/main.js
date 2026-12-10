@@ -3,10 +3,10 @@
 // =========================================================================
 
 import { STATE, MACHINES } from "./config.js?v=8";
-import { game, runtime, initEnemyQueue } from "./state.js?v=43";
+import { game, runtime, initEnemyQueue } from "./state.js?v=44";
 import { sound, vibrate } from "./sound.js?v=9";
 import { preloadAssets } from "./assets.js?v=8";
-import { initRenderer, renderFrame, getCanvasSize, spawnParticles } from "./renderer.js?v=43";
+import { initRenderer, renderFrame, getCanvasSize, spawnParticles } from "./renderer.js?v=44";
 import { initReel, setReelGrid, clearPaylines } from "./reel.js?v=8";
 import {
   dom,
@@ -16,7 +16,7 @@ import {
   updateUnreadDot,
   updateHUD,
   bindModalAndUtilityEvents
-} from "./ui.js?v=43";
+} from "./ui.js?v=44";
 import {
   startNewRun,
   stepIssenRush,
@@ -24,7 +24,7 @@ import {
   executeMaouOnePan,
   updateGameTick,
   releaseResumeGate
-} from "./engine.js?v=43";
+} from "./engine.js?v=44";
 
 // 設計サイズ 430x764 を基準に、画面がそれより大きい端末では筐体ごと等比拡大する。
 // 固定px指定の文字・ボタン・リール図柄まで一括で大きくし、相対的な小ささ（読めなさ）を防ぐ。
@@ -51,6 +51,7 @@ function fitStage() {
 ].forEach(n => { const i = new Image(); i.src = `assets/${n}.png`; });
 { const i = new Image(); i.src = "assets/god_cutin.jpg"; }
 { const i = new Image(); i.src = "assets/result_bg.jpg"; }
+sound.preloadBgm();
 
 function onPushDown(e) {
   if (e) e.preventDefault();
