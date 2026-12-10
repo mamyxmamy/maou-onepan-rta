@@ -3,7 +3,7 @@
 // ＆ Vibration API
 // =========================================================================
 
-import { saveData, runtime } from "./state.js?v=42";
+import { saveData, runtime } from "./state.js?v=43";
 
 const BGM_BASE_GAIN = 0.22;
 const SE_BASE_GAIN = 0.78;
@@ -53,6 +53,18 @@ export class SoundEngine {
       this.seGain = this.ctx.createGain();
       this.seGain.gain.value = this.muted ? 0 : SE_BASE_GAIN;
       this.seGain.connect(this.comp);
+
+      // バックグラウンド（タブ・アプリ切替、画面ロック）では音を止め、戻ったら続きから再開する
+      document.addEventListener("visibilitychange", () => {
+        if (!this.ctx) return;
+        if (document.hidden) {
+          this._hiddenSuspended = true;
+          this.ctx.suspend().catch(() => {});
+        } else if (this._hiddenSuspended) {
+          this._hiddenSuspended = false;
+          this.ctx.resume().catch(() => {});
+        }
+      });
     } catch (e) {}
   }
 
@@ -97,7 +109,7 @@ export class SoundEngine {
     if (this.bgmBuffers[key]) return this.bgmBuffers[key];
     if (!this.ctx) return null;
     try {
-      const res = await fetch(`assets/bgm_${key}.mp3?v=42`);
+      const res = await fetch(`assets/bgm_${key}.mp3?v=43`);
       if (!res.ok) return null;
       const buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
       this.bgmBuffers[key] = buf;
