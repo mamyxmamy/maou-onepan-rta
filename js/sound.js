@@ -3,7 +3,7 @@
 // ＆ Vibration API
 // =========================================================================
 
-import { saveData, runtime } from "./state.js?v=44";
+import { saveData, runtime } from "./state.js?v=45";
 
 const BGM_BASE_GAIN = 0.22;
 const SE_BASE_GAIN = 0.78;

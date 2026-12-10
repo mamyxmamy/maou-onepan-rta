@@ -21,7 +21,7 @@ import {
   multLog10,
   infinityRankOf,
   formatBeyondInfinity, beyondInfinityParts
-} from "./state.js?v=44";
+} from "./state.js?v=45";
 import { sound } from "./sound.js?v=9";
 import { getAssetImage } from "./assets.js?v=8";
 import {
@@ -329,7 +329,7 @@ export function renderSpec() {
       ${row("強レア役から", "40%")}
       ${row("弱レア役から", "10%")}
       ${row("通常攻撃から（謎当選）", "0.2%")}
-      ${row("一閃RUSH", "1回ごとに倍率×2、2連目以降は継続抽選に外れるまで継続")}
+      ${row("一閃RUSH", "1打×2→×3→×5→×10と連数で加速、2連目以降は継続抽選に外れるまで継続")}
       ${row("7揃いST", "7揃い 1/15（上位 1/12）・虹7は15%・倍率 15×2^(連数-1)")}
     </div>
     <div class="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 space-y-1 font-bold">
@@ -760,7 +760,7 @@ export function bindModalAndUtilityEvents() {
   dom.vibToggle.addEventListener("click", () => {
     runtime.vibEnabled = !runtime.vibEnabled;
     if (dom.vibImg) {
-      dom.vibImg.src = runtime.vibEnabled ? "assets/btn_vib_on.png" : "assets/btn_vib_off.png?v=44";
+      dom.vibImg.src = runtime.vibEnabled ? "assets/btn_vib_on.png" : "assets/btn_vib_off.png?v=45";
       dom.vibImg.alt = runtime.vibEnabled ? "振動ON" : "振動OFF";
     }
   });
@@ -769,7 +769,7 @@ export function bindModalAndUtilityEvents() {
     sound.init();
     sound.setMuted(!sound.muted);
     if (dom.muteImg) {
-      dom.muteImg.src = sound.muted ? "assets/btn_snd_off.png?v=44" : "assets/btn_snd_on.png";
+      dom.muteImg.src = sound.muted ? "assets/btn_snd_off.png?v=45" : "assets/btn_snd_on.png";
       dom.muteImg.alt = sound.muted ? "音OFF" : "音ON";
     }
   });
@@ -786,7 +786,26 @@ export function bindModalAndUtilityEvents() {
     setPushMode("blue", "PUSH", "長押しオート", false);
     updateHUD();
   };
-  dom.backSeatBtn.addEventListener("click", backToTitle);
+  let backArmTimer = null;
+  const disarmBack = () => {
+    delete dom.backSeatBtn.dataset.armed;
+    dom.backSeatBtn.textContent = "タイトルへ";
+    dom.backSeatBtn.classList.remove("bg-rose-800", "border-rose-400");
+  };
+  dom.backSeatBtn.addEventListener("click", () => {
+    const inRun = game.state !== STATE.STANDBY && game.state !== STATE.RESULT;
+    if (inRun && !dom.backSeatBtn.dataset.armed) {
+      dom.backSeatBtn.dataset.armed = "1";
+      dom.backSeatBtn.textContent = "本当に戻る？";
+      dom.backSeatBtn.classList.add("bg-rose-800", "border-rose-400");
+      clearTimeout(backArmTimer);
+      backArmTimer = setTimeout(disarmBack, 3000);
+      return;
+    }
+    clearTimeout(backArmTimer);
+    disarmBack();
+    backToTitle();
+  });
   if (dom.resBackBtn) dom.resBackBtn.addEventListener("click", backToTitle);
 
   dom.shareBtn.addEventListener("click", openXShare);

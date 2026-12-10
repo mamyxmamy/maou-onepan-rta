@@ -19,7 +19,7 @@ import {
   powerLog10,
   infinityRankOf,
   formatBeyondInfinity
-} from "./state.js?v=44";
+} from "./state.js?v=45";
 import { sound, vibrate } from "./sound.js?v=9";
 import {
   getCanvasSize,
@@ -29,7 +29,7 @@ import {
   spawnLevelUpPopup,
   spawnDamagePopup,
   spawnParticles
-} from "./renderer.js?v=44";
+} from "./renderer.js?v=45";
 import { setReelGrid, triggerReelReverseSpin } from "./reel.js?v=8";
 import { submitScore } from "./ranking.js?v=8";
 import {
@@ -41,7 +41,7 @@ import {
   flashPushAnomalyLabel,
   unlockAchievement,
   updateHUD,
-  drawSlumpGraph, showSuperIntro } from "./ui.js?v=44";
+  drawSlumpGraph, showSuperIntro } from "./ui.js?v=45";
 
 // 6種の違和感演出（特化・引き戻し濃厚）
 export function triggerAnomaly() {
@@ -317,15 +317,24 @@ export function stepIssenRush() {
   if (game.issenCombo > game.maxIssenThisRun) game.maxIssenThisRun = game.issenCombo;
   if (game.issenCombo >= 15) unlockAchievement("issen_15");
 
-  applyMultGain(2);
-  game.shake = 7;
+  // 段階加速：連数で1打の倍率が上がる（1-10連×2／11-20連×3／21-30連×5／31連〜×10）
+  const gain = game.issenCombo <= 10 ? 2 : game.issenCombo <= 20 ? 3 : game.issenCombo <= 30 ? 5 : 10;
+  const stageUp = game.issenCombo === 11 || game.issenCombo === 21 || game.issenCombo === 31;
+  applyMultGain(gain);
+  game.shake = stageUp ? 14 : 7;
   triggerHeroSwing("#facc15");
   slashFrontEnemy();
   sound.playIssen(game.issenCombo);
   vibrate([35]);
   flashLamps(220);
   spawnDamagePopup(game.mult, "倍率 ×");
-  setReelGrid("R7", `一閃 ${game.issenCombo}連!! (×${formatJPNumber(game.mult)})`, "text-amber-300");
+  if (stageUp) {
+    showCutin(`加速!! 1打×${gain}`, "red");
+    flashLamps(700, true);
+    setReelGrid("R7", `一閃加速!! 1打×${gain}に上昇!! (${game.issenCombo}連)`, "text-red-400");
+  } else {
+    setReelGrid("R7", `一閃 ${game.issenCombo}連!! 1打×${gain} (×${formatJPNumber(game.mult)})`, "text-amber-300");
+  }
   recordSlump();
 
   if (game.issenCombo >= 2 && Math.random() > contRate) {
