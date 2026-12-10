@@ -21,7 +21,7 @@ import {
   multLog10,
   infinityRankOf,
   formatBeyondInfinity, beyondInfinityParts, formatMultLog
-} from "./state.js?v=47";
+} from "./state.js?v=48";
 import { sound } from "./sound.js?v=9";
 import { getAssetImage } from "./assets.js?v=8";
 import {
@@ -318,7 +318,7 @@ export function renderSpec() {
       ${row("リプレイ揃い（+0.5秒）", rateText(m.replayRate))}
       ${row("特化振り分け", m.issenShare >= 1 ? "一閃100%" : `一閃 ${pctText(m.issenShare)} / 7揃いST ${pctText(1 - m.issenShare)}`)}
       ${row("一閃継続率", `通常 ${pctText(m.issenCont)} / 上位 ${pctText(m.issenSuperCont)}`)}
-      ${row("一閃の1打", m.id === "shura" ? "×10→×30→×100→×300（修羅専用）" : "×2→×3→×5→×10")}
+      ${row("一閃の1打", m.id === "shura" ? "×10→×30→×100→×300（修羅専用）" : "×5→×10→×20→×50")}
     </div>`;
   }).join("");
   dom.tabSpec.innerHTML = `
@@ -330,7 +330,7 @@ export function renderSpec() {
       ${row("強レア役から", "40%")}
       ${row("弱レア役から", "10%")}
       ${row("通常攻撃から（謎当選）", "0.2%")}
-      ${row("一閃RUSH", "1打×2→×3→×5→×10と連数で加速、2連目以降は継続抽選に外れるまで継続")}
+      ${row("一閃RUSH", "1打×5→×10→×20→×50と連数で加速（修羅は専用ラダー）、2連目以降は継続抽選に外れるまで継続")}
       ${row("7揃いST", "7揃い 1/15（上位 1/12）・虹7は15%・倍率 15×2^(連数-1)")}
     </div>
     <div class="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 space-y-1 font-bold">
@@ -761,7 +761,7 @@ export function bindModalAndUtilityEvents() {
   dom.vibToggle.addEventListener("click", () => {
     runtime.vibEnabled = !runtime.vibEnabled;
     if (dom.vibImg) {
-      dom.vibImg.src = runtime.vibEnabled ? "assets/btn_vib_on.png" : "assets/btn_vib_off.png?v=47";
+      dom.vibImg.src = runtime.vibEnabled ? "assets/btn_vib_on.png" : "assets/btn_vib_off.png?v=48";
       dom.vibImg.alt = runtime.vibEnabled ? "振動ON" : "振動OFF";
     }
   });
@@ -770,7 +770,7 @@ export function bindModalAndUtilityEvents() {
     sound.init();
     sound.setMuted(!sound.muted);
     if (dom.muteImg) {
-      dom.muteImg.src = sound.muted ? "assets/btn_snd_off.png?v=47" : "assets/btn_snd_on.png";
+      dom.muteImg.src = sound.muted ? "assets/btn_snd_off.png?v=48" : "assets/btn_snd_on.png";
       dom.muteImg.alt = sound.muted ? "音OFF" : "音ON";
     }
   });

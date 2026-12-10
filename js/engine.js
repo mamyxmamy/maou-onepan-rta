@@ -19,7 +19,7 @@ import {
   powerLog10,
   infinityRankOf,
   formatBeyondInfinity, formatMultLog
-} from "./state.js?v=47";
+} from "./state.js?v=48";
 import { sound, vibrate } from "./sound.js?v=9";
 import {
   getCanvasSize,
@@ -29,7 +29,7 @@ import {
   spawnLevelUpPopup,
   spawnDamagePopup,
   spawnParticles
-} from "./renderer.js?v=47";
+} from "./renderer.js?v=48";
 import { setReelGrid, triggerReelReverseSpin } from "./reel.js?v=8";
 import { submitScore } from "./ranking.js?v=8";
 import {
@@ -41,7 +41,7 @@ import {
   flashPushAnomalyLabel,
   unlockAchievement,
   updateHUD,
-  drawSlumpGraph, showSuperIntro } from "./ui.js?v=47";
+  drawSlumpGraph, showSuperIntro } from "./ui.js?v=48";
 
 // 6種の違和感演出（特化・引き戻し濃厚）
 export function triggerAnomaly() {
@@ -317,11 +317,11 @@ export function stepIssenRush() {
   if (game.issenCombo > game.maxIssenThisRun) game.maxIssenThisRun = game.issenCombo;
   if (game.issenCombo >= 15) unlockAchievement("issen_15");
 
-  // 段階加速：連数で1打の倍率が上がる（通常台 1-10連×2／11-20連×3／21-30連×5／31連〜×10）
+  // 段階加速：連数で1打の倍率が上がる（通常台 1-10連×5／11-20連×10／21-30連×20／31連〜×50）
   // 修羅・一閃verは専用ラダー（×10／×30／×100／×300）：一閃しかない分、1打を重くして総合で互角にする
   const gain = m.id === "shura"
     ? (game.issenCombo <= 10 ? 10 : game.issenCombo <= 20 ? 30 : game.issenCombo <= 30 ? 100 : 300)
-    : (game.issenCombo <= 10 ? 2 : game.issenCombo <= 20 ? 3 : game.issenCombo <= 30 ? 5 : 10);
+    : (game.issenCombo <= 10 ? 5 : game.issenCombo <= 20 ? 10 : game.issenCombo <= 30 ? 20 : 50);
   const stageUp = game.issenCombo === 11 || game.issenCombo === 21 || game.issenCombo === 31;
   applyMultGain(gain);
   game.shake = stageUp ? 14 : 7;
