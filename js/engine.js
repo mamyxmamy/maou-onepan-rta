@@ -18,8 +18,8 @@ import {
   multLog10,
   powerLog10,
   infinityRankOf,
-  formatBeyondInfinity
-} from "./state.js?v=45";
+  formatBeyondInfinity, formatMultLog
+} from "./state.js?v=46";
 import { sound, vibrate } from "./sound.js?v=9";
 import {
   getCanvasSize,
@@ -29,7 +29,7 @@ import {
   spawnLevelUpPopup,
   spawnDamagePopup,
   spawnParticles
-} from "./renderer.js?v=45";
+} from "./renderer.js?v=46";
 import { setReelGrid, triggerReelReverseSpin } from "./reel.js?v=8";
 import { submitScore } from "./ranking.js?v=8";
 import {
@@ -41,7 +41,7 @@ import {
   flashPushAnomalyLabel,
   unlockAchievement,
   updateHUD,
-  drawSlumpGraph, showSuperIntro } from "./ui.js?v=45";
+  drawSlumpGraph, showSuperIntro } from "./ui.js?v=46";
 
 // 6種の違和感演出（特化・引き戻し濃厚）
 export function triggerAnomaly() {
@@ -333,7 +333,7 @@ export function stepIssenRush() {
     flashLamps(700, true);
     setReelGrid("R7", `一閃加速!! 1打×${gain}に上昇!! (${game.issenCombo}連)`, "text-red-400");
   } else {
-    setReelGrid("R7", `一閃 ${game.issenCombo}連!! 1打×${gain} (×${formatJPNumber(game.mult)})`, "text-amber-300");
+    setReelGrid("R7", `一閃 ${game.issenCombo}連!! 1打×${gain} (×${formatMultLog(multLog10())})`, "text-amber-300");
   }
   recordSlump();
 
@@ -623,7 +623,7 @@ export function showResultScreen() {
     const parts = formatBeyondInfinity(mlNow).split(" ");
     dom.resMult.innerHTML = `×${parts[0]}<br>${parts.slice(1).join(" ")}`;
   } else {
-    dom.resMult.textContent = `×${formatJPNumber(game.mult)}`;
+    dom.resMult.textContent = `×${formatMultLog(mlNow)}`;
   }
   const fmtTime = (sec) => { const m = Math.floor(sec / 60); return m > 0 ? `${m}分${(sec % 60).toFixed(1)}秒` : `${sec.toFixed(1)}秒`; };
   dom.resTime.textContent = fmtTime(game.runTime);

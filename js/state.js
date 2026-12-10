@@ -63,8 +63,14 @@ export function formatBeyondInfinity(log10val) {
   const base = FLOAT_LOG10_MAX + (r - 1) * MULT_TIER_EXP;
   const frac = Number.isFinite(log10val) ? Math.max(0, log10val - base) : 0;
   const trailing = Math.pow(10, frac);
-  if (trailing >= 10000) return `${head} ${formatJPNumber(trailing)}!!`;
+  if (trailing >= 100) return `${head} ${formatJPNumber(trailing)}!!`;
   return `${head}!!`;
+}
+
+export function formatMultLog(log10val) {
+  if (infinityRankOf(log10val) > 0) return formatBeyondInfinity(log10val);
+  if (log10val < 76) return formatJPNumber(Math.pow(10, log10val));
+  return `${Math.pow(10, log10val - 68).toExponential(2).replace("+", "")}無量大数`;
 }
 
 export function beyondInfinityParts(log10val) {
@@ -74,7 +80,7 @@ export function beyondInfinityParts(log10val) {
   const base = FLOAT_LOG10_MAX + (r - 1) * MULT_TIER_EXP;
   const frac = Number.isFinite(log10val) ? Math.max(0, log10val - base) : 0;
   const trailing = Math.pow(10, frac);
-  return { head, trailing: trailing >= 10000 ? formatJPNumber(trailing) : null };
+  return { head, trailing: trailing >= 100 ? formatJPNumber(trailing) : null };
 }
 
 export function getDamageTitle(dmg, log10val) {
