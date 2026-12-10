@@ -21,7 +21,7 @@ import {
   multLog10,
   infinityRankOf,
   formatBeyondInfinity, beyondInfinityParts
-} from "./state.js?v=41";
+} from "./state.js?v=42";
 import { sound } from "./sound.js?v=9";
 import { getAssetImage } from "./assets.js?v=8";
 import {
@@ -336,7 +336,8 @@ export function renderSpec() {
       <div class="font-black text-fuchsia-300">上位AT（裏・神覚醒RUSH）中</div>
       ${row("レア役合算", "1/10（弱 1/19・強 1/24・確定 1/200）")}
       ${row("レア役の倍率", "通常時の10倍（×20 / ×50 / ×1000）")}
-      ${row("ベル / リプレイ", "確率3倍（上位中も上昇）")}
+      ${row("ベル / リプレイ", "確率2倍（上位中も上昇）")}
+      ${row("リプレイの時間", "通常 +0.5秒 / 上位中 +0.2秒")}
       ${row("GOD", "通常時の2倍の確率で抽選（当選で×7777＋30秒）")}
     </div>
     <div class="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 space-y-1 font-bold">
@@ -759,7 +760,7 @@ export function bindModalAndUtilityEvents() {
   dom.vibToggle.addEventListener("click", () => {
     runtime.vibEnabled = !runtime.vibEnabled;
     if (dom.vibImg) {
-      dom.vibImg.src = runtime.vibEnabled ? "assets/btn_vib_on.png" : "assets/btn_vib_off.png?v=41";
+      dom.vibImg.src = runtime.vibEnabled ? "assets/btn_vib_on.png" : "assets/btn_vib_off.png?v=42";
       dom.vibImg.alt = runtime.vibEnabled ? "振動ON" : "振動OFF";
     }
   });
@@ -768,7 +769,7 @@ export function bindModalAndUtilityEvents() {
     sound.init();
     sound.setMuted(!sound.muted);
     if (dom.muteImg) {
-      dom.muteImg.src = sound.muted ? "assets/btn_snd_off.png?v=41" : "assets/btn_snd_on.png";
+      dom.muteImg.src = sound.muted ? "assets/btn_snd_off.png?v=42" : "assets/btn_snd_on.png";
       dom.muteImg.alt = sound.muted ? "音OFF" : "音ON";
     }
   });

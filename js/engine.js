@@ -19,7 +19,7 @@ import {
   powerLog10,
   infinityRankOf,
   formatBeyondInfinity
-} from "./state.js?v=41";
+} from "./state.js?v=42";
 import { sound, vibrate } from "./sound.js?v=9";
 import {
   getCanvasSize,
@@ -29,7 +29,7 @@ import {
   spawnLevelUpPopup,
   spawnDamagePopup,
   spawnParticles
-} from "./renderer.js?v=41";
+} from "./renderer.js?v=42";
 import { setReelGrid, triggerReelReverseSpin } from "./reel.js?v=8";
 import { submitScore } from "./ranking.js?v=8";
 import {
@@ -41,7 +41,7 @@ import {
   flashPushAnomalyLabel,
   unlockAchievement,
   updateHUD,
-  drawSlumpGraph, showSuperIntro } from "./ui.js?v=41";
+  drawSlumpGraph, showSuperIntro } from "./ui.js?v=42";
 
 // 6種の違和感演出（特化・引き戻し濃厚）
 export function triggerAnomaly() {
@@ -246,9 +246,9 @@ export function processNormalGame() {
 
   // 5. 通常攻撃（謎特化当選 0.2%）
   registerHit();
-  // 小役はレア役と同じロールから台別確率で抽選（上位AT中は全確率アップ：小役3倍）
-  const bellR = game.isSuperAT ? m.bellRate * 3 : m.bellRate;
-  const replayR = game.isSuperAT ? m.replayRate * 3 : m.replayRate;
+  // 小役はレア役と同じロールから台別確率で抽選（上位AT中は全確率アップ：小役2倍）
+  const bellR = game.isSuperAT ? m.bellRate * 2 : m.bellRate;
+  const replayR = game.isSuperAT ? m.replayRate * 2 : m.replayRate;
   const rareTotal = godR + kakuteiR + strongR + weakR;
   const nRole = roll < rareTotal + bellR ? "BL" : roll < rareTotal + bellR + replayR ? "RP" : "HAZURE";
   if (nRole === "BL") {
@@ -258,9 +258,10 @@ export function processNormalGame() {
     game.atk += bellBonus * 18;
     setReelGrid("BL", `ベル揃い!! EXPボーナス +${bellBonus}`, "text-yellow-300");
   } else if (nRole === "RP") {
-    // リプレイ揃い：残り時間+0.5秒（パチスロのリプレイ＝もう1ゲームの時間版）
-    game.timeLeft += 0.5;
-    setReelGrid("RP", "リプレイ揃い!! 残り時間+0.5秒", "text-sky-300");
+    // リプレイ揃い：残り時間+0.5秒（上位中は+0.2秒。戻しすぎると上位が終わらないため）
+    const rpGain = game.isSuperAT ? 0.2 : 0.5;
+    game.timeLeft += rpGain;
+    setReelGrid("RP", `リプレイ揃い!! 残り時間+${rpGain}秒`, "text-sky-300");
   } else {
     setReelGrid(
       nRole,
