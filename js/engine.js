@@ -19,7 +19,7 @@ import {
   powerLog10,
   infinityRankOf,
   formatBeyondInfinity, formatMultLog
-} from "./state.js?v=48";
+} from "./state.js?v=49";
 import { sound, vibrate } from "./sound.js?v=9";
 import {
   getCanvasSize,
@@ -29,7 +29,7 @@ import {
   spawnLevelUpPopup,
   spawnDamagePopup,
   spawnParticles
-} from "./renderer.js?v=48";
+} from "./renderer.js?v=49";
 import { setReelGrid, triggerReelReverseSpin } from "./reel.js?v=8";
 import { submitScore } from "./ranking.js?v=8";
 import {
@@ -41,7 +41,7 @@ import {
   flashPushAnomalyLabel,
   unlockAchievement,
   updateHUD,
-  drawSlumpGraph, showSuperIntro } from "./ui.js?v=48";
+  drawSlumpGraph, showSuperIntro } from "./ui.js?v=49";
 
 // 6種の違和感演出（特化・引き戻し濃厚）
 export function triggerAnomaly() {

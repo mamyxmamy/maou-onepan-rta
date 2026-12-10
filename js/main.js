@@ -3,10 +3,10 @@
 // =========================================================================
 
 import { STATE, MACHINES } from "./config.js?v=8";
-import { game, runtime, initEnemyQueue } from "./state.js?v=48";
+import { game, runtime, initEnemyQueue } from "./state.js?v=49";
 import { sound, vibrate } from "./sound.js?v=9";
 import { preloadAssets } from "./assets.js?v=8";
-import { initRenderer, renderFrame, getCanvasSize, spawnParticles } from "./renderer.js?v=48";
+import { initRenderer, renderFrame, getCanvasSize, spawnParticles } from "./renderer.js?v=49";
 import { initReel, setReelGrid, clearPaylines } from "./reel.js?v=8";
 import {
   dom,
@@ -16,7 +16,7 @@ import {
   updateUnreadDot,
   updateHUD,
   bindModalAndUtilityEvents
-} from "./ui.js?v=48";
+} from "./ui.js?v=49";
 import {
   startNewRun,
   stepIssenRush,
@@ -24,7 +24,7 @@ import {
   executeMaouOnePan,
   updateGameTick,
   releaseResumeGate
-} from "./engine.js?v=48";
+} from "./engine.js?v=49";
 
 // 設計サイズ 430x764 を基準に、画面がそれより大きい端末では筐体ごと等比拡大する。
 // 固定px指定の文字・ボタン・リール図柄まで一括で大きくし、相対的な小ささ（読めなさ）を防ぐ。
