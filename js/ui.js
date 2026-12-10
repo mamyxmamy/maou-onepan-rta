@@ -21,7 +21,7 @@ import {
   multLog10,
   infinityRankOf,
   formatBeyondInfinity, beyondInfinityParts
-} from "./state.js?v=38";
+} from "./state.js?v=39";
 import { sound } from "./sound.js?v=9";
 import { getAssetImage } from "./assets.js?v=8";
 import {
@@ -89,7 +89,7 @@ export function initDOM() {
   dom.resIssen = document.getElementById("res-issen");
   dom.resSuper = document.getElementById("res-super");
   dom.resJudge = document.getElementById("res-judge"); dom.resRates = document.getElementById("res-rates");
-  dom.resLv = document.getElementById("res-lv"); dom.resMult = document.getElementById("res-mult");
+  dom.resLv = document.getElementById("res-lv"); dom.resMult = document.getElementById("res-mult"); dom.resSt7 = document.getElementById("res-st7");
   dom.resTime = document.getElementById("res-time"); dom.resSetting = document.getElementById("res-setting");
   dom.slumpCanvas = document.getElementById("slump-canvas");
   dom.retryBtn = document.getElementById("retry-btn");
@@ -106,6 +106,7 @@ export function initDOM() {
   dom.modalOpenBtn = document.getElementById("modal-open-btn");
   dom.unreadDot = document.getElementById("unread-dot");
   dom.backSeatBtn = document.getElementById("back-seat-btn");
+  dom.resBackBtn = document.getElementById("res-back-btn");
 
   dom.customModal = document.getElementById("custom-modal");
   dom.modalCloseBtn = document.getElementById("modal-close-btn");
@@ -758,7 +759,7 @@ export function bindModalAndUtilityEvents() {
   dom.vibToggle.addEventListener("click", () => {
     runtime.vibEnabled = !runtime.vibEnabled;
     if (dom.vibImg) {
-      dom.vibImg.src = runtime.vibEnabled ? "assets/btn_vib_on.png" : "assets/btn_vib_off.png?v=38";
+      dom.vibImg.src = runtime.vibEnabled ? "assets/btn_vib_on.png" : "assets/btn_vib_off.png?v=39";
       dom.vibImg.alt = runtime.vibEnabled ? "振動ON" : "振動OFF";
     }
   });
@@ -767,12 +768,12 @@ export function bindModalAndUtilityEvents() {
     sound.init();
     sound.setMuted(!sound.muted);
     if (dom.muteImg) {
-      dom.muteImg.src = sound.muted ? "assets/btn_snd_off.png?v=38" : "assets/btn_snd_on.png";
+      dom.muteImg.src = sound.muted ? "assets/btn_snd_off.png?v=39" : "assets/btn_snd_on.png";
       dom.muteImg.alt = sound.muted ? "音OFF" : "音ON";
     }
   });
 
-  dom.backSeatBtn.addEventListener("click", () => {
+  const backToTitle = () => {
     sound.stopBgm();
     runtime.isHolding = false;
     game.state = STATE.STANDBY;
@@ -783,7 +784,9 @@ export function bindModalAndUtilityEvents() {
     dom.titleOverlay.classList.remove("hidden");
     setPushMode("blue", "PUSH", "長押しオート", false);
     updateHUD();
-  });
+  };
+  dom.backSeatBtn.addEventListener("click", backToTitle);
+  if (dom.resBackBtn) dom.resBackBtn.addEventListener("click", backToTitle);
 
   dom.shareBtn.addEventListener("click", openXShare);
   if (dom.resRankBtn) {

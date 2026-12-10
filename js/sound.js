@@ -3,7 +3,7 @@
 // ＆ Vibration API
 // =========================================================================
 
-import { saveData, runtime } from "./state.js?v=38";
+import { saveData, runtime } from "./state.js?v=39";
 
 const BGM_BASE_GAIN = 0.22;
 const SE_BASE_GAIN = 0.78;
@@ -97,7 +97,7 @@ export class SoundEngine {
     if (this.bgmBuffers[key]) return this.bgmBuffers[key];
     if (!this.ctx) return null;
     try {
-      const res = await fetch(`assets/bgm_${key}.mp3?v=38`);
+      const res = await fetch(`assets/bgm_${key}.mp3?v=39`);
       if (!res.ok) return null;
       const buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
       this.bgmBuffers[key] = buf;

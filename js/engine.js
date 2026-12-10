@@ -19,7 +19,7 @@ import {
   powerLog10,
   infinityRankOf,
   formatBeyondInfinity
-} from "./state.js?v=38";
+} from "./state.js?v=39";
 import { sound, vibrate } from "./sound.js?v=9";
 import {
   getCanvasSize,
@@ -29,7 +29,7 @@ import {
   spawnLevelUpPopup,
   spawnDamagePopup,
   spawnParticles
-} from "./renderer.js?v=38";
+} from "./renderer.js?v=39";
 import { setReelGrid, triggerReelReverseSpin } from "./reel.js?v=8";
 import { submitScore } from "./ranking.js?v=8";
 import {
@@ -41,7 +41,7 @@ import {
   flashPushAnomalyLabel,
   unlockAchievement,
   updateHUD,
-  drawSlumpGraph, showSuperIntro } from "./ui.js?v=38";
+  drawSlumpGraph, showSuperIntro } from "./ui.js?v=39";
 
 // 6種の違和感演出（特化・引き戻し濃厚）
 export function triggerAnomaly() {
@@ -111,6 +111,9 @@ export function startNewRun() {
   game.specialCount = 0;
   game.issenCombo = 0;
   game.maxIssenThisRun = 0;
+  game.maxSt7ThisRun = 0;
+  game._resumeGate = false;
+  game._gatePushArgs = null;
   game.st7Combo = 0;
   game.godCount = 0;
   game.runWeak = 0;
@@ -344,6 +347,7 @@ export function processST7Game() {
   const hitRate = TEST_MODE ? (1 / 3) : game.isSuperAT ? (1 / 12) : (1 / 15);
   if (Math.random() < hitRate) {
     game.st7Combo++;
+    if (game.st7Combo > game.maxSt7ThisRun) game.maxSt7ThisRun = game.st7Combo;
     if (game.st7Combo >= 5) unlockAchievement("st7_5");
     const isRainbow7 = Math.random() < 0.15;
     const tierMult = 15 * Math.pow(2, game.st7Combo - 1);
@@ -438,9 +442,28 @@ export function resolveChoice(pick) {
       applyMultGain(2);
       showCutin("惜しい!! 参加賞 ×2倍", "gold");
     }
-    game.state = STATE.NORMAL;
-    updateHUD();
+    game.state = STATE.FREEZE;
+    armResumeGate(game.isSuperAT ? ["rainbow", "GOD PUSH", "裏・神覚醒RUSH!!", true] : ["blue", "PUSH", "長押しオート", false]);
   }, 700);
+}
+
+// フリーズ・3択後の再開ゲート：PUSHを押すまでメインタイマーは始まらない
+export function armResumeGate(restoreArgs) {
+  game._resumeGate = true;
+  game._gatePushArgs = restoreArgs;
+  setPushMode("blue", "PUSH", "押して再開!!", false);
+  updateHUD();
+}
+
+export function releaseResumeGate() {
+  if (!game._resumeGate) return false;
+  game._resumeGate = false;
+  game.state = STATE.NORMAL;
+  const a = game._gatePushArgs;
+  game._gatePushArgs = null;
+  if (a) setPushMode(a[0], a[1], a[2], a[3]);
+  updateHUD();
+  return true;
 }
 
 export function triggerGodFreeze() {
@@ -481,9 +504,8 @@ export function triggerGodFreeze() {
     game.timeLeft += 30;
     game.isSuperAT = true;
     game.superLoops = Math.max(1, game.superLoops);
-    game.state = STATE.NORMAL;
     setReelGrid("GOD", "GOD揃い!! 倍率×7777＆桁ブースト!! 上位AT確定＋30秒!!", "text-rainbow");
-    setPushMode("rainbow", "GOD PUSH", "裏・神覚醒RUSH!!", true);
+    armResumeGate(["rainbow", "GOD PUSH", "裏・神覚醒RUSH!!", true]);
     sound.startBgm("super");
     recordSlump("god");
     updateHUD();
@@ -581,11 +603,17 @@ export function showResultScreen() {
   dom.resDamage.textContent = infinityRankOf(game.finalLog10) > 0 ? formatBeyondInfinity(game.finalLog10) : formatJPNumber(game.finalDamage);
   dom.resGames.textContent = `${game.games}G`;
   dom.resIssen.textContent = `${game.maxIssenThisRun}連`;
+  if (dom.resSt7) dom.resSt7.textContent = `${game.maxSt7ThisRun}連`;
   dom.resSuper.textContent = `${game.superLoops}ループ`;
   dom.resJudge.textContent = game.lastJudge;
   dom.resLv.textContent = `Lv.${formatJPNumber(game.level)}`;
   const mlNow = multLog10();
-  dom.resMult.textContent = infinityRankOf(mlNow) > 0 ? `×${formatBeyondInfinity(mlNow)}` : `×${formatJPNumber(game.mult)}`;
+  if (infinityRankOf(mlNow) > 0) {
+    const parts = formatBeyondInfinity(mlNow).split(" ");
+    dom.resMult.innerHTML = `×${parts[0]}<br>${parts.slice(1).join(" ")}`;
+  } else {
+    dom.resMult.textContent = `×${formatJPNumber(game.mult)}`;
+  }
   const fmtTime = (sec) => { const m = Math.floor(sec / 60); return m > 0 ? `${m}分${(sec % 60).toFixed(1)}秒` : `${sec.toFixed(1)}秒`; };
   dom.resTime.textContent = fmtTime(game.runTime);
   dom.resSetting.textContent = `設定${game.setting}`;
@@ -711,10 +739,9 @@ export function triggerComebackUpperAT() {
     if (game.superLoops >= 5) unlockAchievement("super_5");
     game.timeLeft = 15.0; // 上位ATは15.00秒固定（時間上乗せなし）
     game.choiceTriggered = false;
-    game.state = STATE.NORMAL;
     initEnemyQueue();
     recordSlump("super");
-    setPushMode("rainbow", "神覚醒", "裏・神覚醒RUSH!!", true);
+    armResumeGate(["rainbow", "神覚醒", "裏・神覚醒RUSH!!", true]);
     setReelGrid("RB7", `裏・神覚醒RUSH (${game.superLoops}ループ目)!!`, "text-rainbow");
     sound.startBgm("super");
     updateHUD();

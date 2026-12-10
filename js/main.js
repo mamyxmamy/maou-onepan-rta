@@ -3,10 +3,10 @@
 // =========================================================================
 
 import { STATE, MACHINES } from "./config.js?v=8";
-import { game, runtime, initEnemyQueue } from "./state.js?v=38";
+import { game, runtime, initEnemyQueue } from "./state.js?v=39";
 import { sound, vibrate } from "./sound.js?v=9";
 import { preloadAssets } from "./assets.js?v=8";
-import { initRenderer, renderFrame, getCanvasSize, spawnParticles } from "./renderer.js?v=38";
+import { initRenderer, renderFrame, getCanvasSize, spawnParticles } from "./renderer.js?v=39";
 import { initReel, setReelGrid, clearPaylines } from "./reel.js?v=8";
 import {
   dom,
@@ -16,14 +16,15 @@ import {
   updateUnreadDot,
   updateHUD,
   bindModalAndUtilityEvents
-} from "./ui.js?v=38";
+} from "./ui.js?v=39";
 import {
   startNewRun,
   stepIssenRush,
   resolveChoice,
   executeMaouOnePan,
-  updateGameTick
-} from "./engine.js?v=38";
+  updateGameTick,
+  releaseResumeGate
+} from "./engine.js?v=39";
 
 // 設計サイズ 430x764 を基準に、画面がそれより大きい端末では筐体ごと等比拡大する。
 // 固定px指定の文字・ボタン・リール図柄まで一括で大きくし、相対的な小ささ（読めなさ）を防ぐ。
@@ -49,6 +50,7 @@ function fitStage() {
  "plate_hero", "plate_shura", "plate_god", "plate_result", "plate_choice", "plate_ranking", "plate_super_rush", "btn_start"
 ].forEach(n => { const i = new Image(); i.src = `assets/${n}.png`; });
 { const i = new Image(); i.src = "assets/god_cutin.jpg"; }
+{ const i = new Image(); i.src = "assets/result_bg.jpg"; }
 
 function onPushDown(e) {
   if (e) e.preventDefault();
@@ -64,6 +66,12 @@ function onPushDown(e) {
   if (game.state === STATE.RESULT && !dom.retryBtn.disabled) {
     startNewRun();
     return;
+  }
+  if (game._resumeGate) {
+    if (releaseResumeGate()) {
+      runtime.isHolding = true;
+      return;
+    }
   }
   if (game.state === STATE.MAOU_CHARGE) {
     game.mult *= 1.05;

@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="./css/base.css?v=6" />
   <link rel="stylesheet" href="./css/lcd.css?v=3" />
   <link rel="stylesheet" href="./css/reel.css?v=6" />
+  <style>#res-stats > div > span:first-child, #res-rates > div > span:first-child { white-space: nowrap; }</style>
 </head>
 <body>
   <div id="cabinet">
@@ -160,10 +161,12 @@
 
       <!-- リザルト画面オーバーレイ -->
       <div id="result-overlay" style="background-color:#09090b;" class="hidden fixed inset-0 z-50 flex flex-col justify-between p-3 overflow-y-auto no-scrollbar">
-        <div class="text-center">
+        <img src="assets/result_bg.jpg" alt="" class="absolute inset-0 w-full h-full object-cover" />
+        <div class="absolute inset-0" style="background:linear-gradient(180deg, rgba(5,5,10,.55) 0%, rgba(5,5,10,.35) 40%, rgba(5,5,10,.78) 100%);"></div>
+        <div class="text-center relative">
           <img src="assets/plate_result.png" alt="RESULT" class="h-10 w-auto mx-auto object-contain" />
         </div>
-        <div class="flex items-start justify-between gap-2">
+        <div class="relative flex items-start justify-between gap-2">
           <div class="min-w-0 flex-1">
             <div class="text-[9px] font-black text-zinc-400 tracking-wider">到達称号</div>
             <div id="res-title" class="text-sm font-black text-amber-300 leading-tight truncate">魔王城を更地にした</div>
@@ -172,7 +175,7 @@
           <div id="res-trophy" class="hidden px-2 py-1 rounded-lg border text-[10px] font-black shrink-0">🏆 虹</div>
         </div>
 
-        <div class="my-1 py-1.5 px-2 rounded-xl bg-black/85 border border-zinc-800 text-center">
+        <div class="relative my-1 py-1.5 px-2 rounded-xl bg-black/80 border border-amber-400/50 text-center shadow-[0_0_25px_rgba(251,191,36,0.25)]">
           <div class="flex items-center justify-center gap-1.5">
             <span class="text-[9px] font-black text-zinc-400">FINAL ONE-PAN DAMAGE</span>
             <span id="res-new-record" class="hidden px-1.5 py-0.5 rounded bg-rose-600 text-[8px] font-black text-white animate-pulse">NEW RECORD!!</span>
@@ -180,29 +183,30 @@
           <div id="res-damage" class="text-xl font-black text-rainbow tracking-tight leading-tight mt-0.5 break-all">0</div>
         </div>
 
-        <div class="grid grid-cols-2 gap-1.5 items-center">
-          <div class="bg-zinc-900/90 border border-zinc-800 rounded-lg p-1.5 text-[10px] space-y-0.5 font-bold text-zinc-300">
+        <div class="relative grid grid-cols-2 gap-1.5 items-center">
+          <div id="res-stats" class="bg-black/70 backdrop-blur-sm border border-amber-200/25 rounded-lg p-1.5 text-[10px] space-y-0.5 font-bold text-zinc-300">
             <div class="flex justify-between"><span>総消化G</span><span id="res-games" class="text-white">200G</span></div>
             <div class="flex justify-between"><span>最大一閃</span><span id="res-issen" class="text-amber-300">0連</span></div>
+            <div class="flex justify-between"><span>最大7揃いST</span><span id="res-st7" class="text-amber-300">0連</span></div>
             <div class="flex justify-between"><span>上位AT</span><span id="res-super" class="text-fuchsia-300">0ループ</span></div>
             <div class="flex justify-between"><span>ラスト判定</span><span id="res-judge" class="text-cyan-300">GOOD</span></div>
             <div class="flex justify-between"><span>到達Lv</span><span id="res-lv" class="text-emerald-300">Lv.1</span></div>
-            <div class="flex justify-between"><span>最終倍率</span><span id="res-mult" class="text-amber-200">×1</span></div>
+            <div class="flex justify-between"><span>最終倍率</span><span id="res-mult" class="text-amber-200 text-right leading-tight">×1</span></div>
             <div class="flex justify-between"><span>討伐タイム</span><span id="res-time" class="text-sky-300">0.0秒</span></div>
             <div class="flex justify-between"><span>設定発表</span><span id="res-setting" class="text-white">設定1</span></div>
           </div>
-          <div class="bg-black border border-zinc-800 rounded-lg p-1 h-[118px] relative">
+          <div class="bg-black/70 backdrop-blur-sm border border-amber-200/25 rounded-lg p-1 h-[118px] relative">
             <canvas id="slump-canvas" class="w-full h-full block"></canvas>
-            <div class="absolute top-0.5 left-1 text-[8px] font-black text-zinc-500">SLUMP</div>
+            <div class="absolute top-0.5 right-1 text-[8px] font-black text-zinc-400 bg-black/70 px-1 rounded">SLUMP</div>
           </div>
         </div>
 
-        <div class="mt-1.5">
+        <div class="relative mt-1.5">
           <div class="text-[9px] font-black text-zinc-400 tracking-wider mb-1">今回の実績確率（総消化Gから算出）</div>
-          <div id="res-rates" class="bg-zinc-900/90 border border-zinc-800 rounded-lg p-1.5 text-[10px] font-bold text-zinc-300 space-y-0.5"></div>
+          <div id="res-rates" class="bg-black/70 backdrop-blur-sm border border-amber-200/25 rounded-lg p-1.5 text-[10px] font-bold text-zinc-300 space-y-0.5"></div>
         </div>
 
-        <div class="flex items-center gap-1.5 mt-1.5">
+        <div class="relative flex items-center gap-1.5 mt-1.5">
           <button id="retry-btn" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-amber-500 border border-rose-300 text-white font-black text-xs shadow-lg active:scale-95 disabled:opacity-45">
             もう1回（SPACE）
           </button>
@@ -211,6 +215,9 @@
           </button>
           <button id="share-btn" class="px-2.5 py-2 rounded-xl bg-zinc-900 border border-zinc-600 text-white font-black text-xs active:scale-95">
             𝕏
+          </button>
+          <button id="res-back-btn" class="px-2.5 py-2 rounded-xl bg-zinc-900/85 border border-zinc-500 text-zinc-100 font-black text-xs active:scale-95">
+            タイトルへ
           </button>
         </div>
       </div>
@@ -365,6 +372,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/main.js?v=38"></script>
+  <script type="module" src="./js/main.js?v=39"></script>
 </body>
 </html>
