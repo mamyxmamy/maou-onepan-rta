@@ -3,7 +3,7 @@
 // ＆ Vibration API
 // =========================================================================
 
-import { saveData, runtime } from "./state.js?v=39";
+import { saveData, runtime } from "./state.js?v=40";
 
 const BGM_BASE_GAIN = 0.22;
 const SE_BASE_GAIN = 0.78;
@@ -97,7 +97,7 @@ export class SoundEngine {
     if (this.bgmBuffers[key]) return this.bgmBuffers[key];
     if (!this.ctx) return null;
     try {
-      const res = await fetch(`assets/bgm_${key}.mp3?v=39`);
+      const res = await fetch(`assets/bgm_${key}.mp3?v=40`);
       if (!res.ok) return null;
       const buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
       this.bgmBuffers[key] = buf;
@@ -108,17 +108,25 @@ export class SoundEngine {
   }
 
   startBgm(mode) {
-    if (this.bgmMode === mode && (this.bgmTimer || this.bgmSource)) return;
+    if (this.bgmMode === mode && (this.bgmTimer || this.bgmSource || this._bgmLoading === mode)) return;
     // 実音源が同じファイル（normal/specialは同一曲）の場合は再生を継続し、頭出しし直さない
     const key = mode === "super" ? "super" : "normal";
     if (this.bgmSource && this._bgmKey === key) { this.bgmMode = mode; return; }
     this.stopBgm();
     this.bgmMode = mode;
     this.bgmStep = 0;
+    const gen = (this._bgmGen = (this._bgmGen || 0) + 1);
+    this._bgmLoading = mode;
     this.loadBgmBuffer(mode).then((buf) => {
-      if (this.bgmMode !== mode) return; // 読み込み中にモードが変わっていたら破棄
+      if (this._bgmGen !== gen || this.bgmMode !== mode) return; // 古い読み込みは破棄（二重再生・取り違え防止）
+      this._bgmLoading = null;
       if (buf && this.ctx) {
         try {
+          if (this.bgmSource) {
+            try { this.bgmSource.stop(); } catch (e) {}
+            try { this.bgmSource.disconnect(); } catch (e) {}
+            this.bgmSource = null;
+          }
           const src = this.ctx.createBufferSource();
           src.buffer = buf;
           src.loop = true;
@@ -192,6 +200,8 @@ export class SoundEngine {
   }
 
   stopBgm() {
+    this._bgmGen = (this._bgmGen || 0) + 1;
+    this._bgmLoading = null;
     if (this.bgmTimer) {
       clearInterval(this.bgmTimer);
       this.bgmTimer = null;

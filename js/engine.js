@@ -19,7 +19,7 @@ import {
   powerLog10,
   infinityRankOf,
   formatBeyondInfinity
-} from "./state.js?v=39";
+} from "./state.js?v=40";
 import { sound, vibrate } from "./sound.js?v=9";
 import {
   getCanvasSize,
@@ -29,7 +29,7 @@ import {
   spawnLevelUpPopup,
   spawnDamagePopup,
   spawnParticles
-} from "./renderer.js?v=39";
+} from "./renderer.js?v=40";
 import { setReelGrid, triggerReelReverseSpin } from "./reel.js?v=8";
 import { submitScore } from "./ranking.js?v=8";
 import {
@@ -41,7 +41,7 @@ import {
   flashPushAnomalyLabel,
   unlockAchievement,
   updateHUD,
-  drawSlumpGraph, showSuperIntro } from "./ui.js?v=39";
+  drawSlumpGraph, showSuperIntro } from "./ui.js?v=40";
 
 // 6種の違和感演出（特化・引き戻し濃厚）
 export function triggerAnomaly() {
@@ -459,6 +459,7 @@ export function releaseResumeGate() {
   if (!game._resumeGate) return false;
   game._resumeGate = false;
   game.state = STATE.NORMAL;
+  sound.startBgm(game.isSuperAT ? "super" : "normal");
   const a = game._gatePushArgs;
   game._gatePushArgs = null;
   if (a) setPushMode(a[0], a[1], a[2], a[3]);
